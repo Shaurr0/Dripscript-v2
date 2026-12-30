@@ -61,7 +61,7 @@ for the shoe type. The scanner stores a separate display mask and preserves
 the crop's RGB pixels for review, logo detection and item features.
 
 If neither detector nor product classifier finds a garment, the legacy
-splitter can use the [garment parser](../garment_masks.py), foreground
+splitter can use the [garment parser](../backend/garment_masks.py), foreground
 removal and crop classification. Explicit Outfit requests with a supplied
 waistline bypass automatic splitting.
 
@@ -106,7 +106,7 @@ flowchart TD
 ```
 
 The original pair classifier uses products and absolute differences between
-two 512-dimensional image embeddings. The [conditional model](../pairing.py)
+two 512-dimensional image embeddings. The [conditional model](../backend/pairing.py)
 also learns relationships between different coordinates in those vectors.
 It estimates how a curated bottom differs from same-category alternatives
 given the top. Both the planner and recommender call the same scoring code.
@@ -128,11 +128,11 @@ Captioning uses a separate vision model and never updates saved labels.
 ### Feedback and controlled comparisons
 
 Each request reads active votes from the authenticated collection. The
-[preference model](../taste.py) fits in memory. Top and bottom embedding
+[preference model](../backend/taste.py) fits in memory. Top and bottom embedding
 clusters are local to the current shortlist. Reusing a photo's visual
 features never shares another account's labels, votes or fitted model.
 
-The [comparison endpoint](../blind.py) runs both scoring variants on the
+The [comparison endpoint](../backend/blind.py) runs both scoring variants on the
 same unrated combinations and randomizes the display order for a pair
 they rank differently. A revision check guards against concurrent picks.
 Only the server holds the mapping until the pick. The comparison stores
@@ -160,8 +160,8 @@ The service chooses the schema or file from the authenticated account.
 PostgreSQL uses one application role, so this boundary depends on correct
 application routing. Field encryption binds account, record and purpose.
 It does not hide all metadata, protect a compromised server, or encrypt
-older plaintext rows automatically. See [storage and recovery](../OPERATIONS.md).
-The [isolation test](../test_isolation.py) tries direct IDs, identical
+older plaintext rows automatically. See [storage and recovery](OPERATIONS.md).
+The [isolation test](../tests/test_isolation.py) tries direct IDs, identical
 photos in separate accounts, stale sessions and recovery code reuse.
-The [durability test](../test_durable.py) covers a reclaimed lease, encrypted
+The [durability test](../tests/test_durable.py) covers a reclaimed lease, encrypted
 previews and a cross-account decryption attempt.

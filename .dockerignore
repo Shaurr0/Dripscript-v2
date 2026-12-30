@@ -1,5 +1,6 @@
 *
-!*.py
+!backend/
+!backend/*.py
 !requirements-api.txt
 !web/
 !web/**

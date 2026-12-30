@@ -2,13 +2,13 @@
 import json
 from pathlib import Path
 from math import isclose
-from evaluate_challenge import CHALLENGE
-from language import route
+from ml.evaluate_challenge import CHALLENGE
+from backend.language import route
 import hashlib
 ROOT=Path(__file__).resolve().parent
 
 def read(name):
-    return json.loads((ROOT/name).read_text(encoding="utf8"))
+    return json.loads((ROOT/"reports"/name).read_text(encoding="utf8"))
 
 def check_classifier(file, expected, per_class):
     report = read(file)
@@ -54,7 +54,7 @@ def check():
     assert [round(v*100,2) for v in values]==[30,51.11,54.18,58.87]
     print("10-way Recall@3, random / cosine / original / conditional",*(f"{v:.2%}" for v in values))
     challenge=read("challenge-results.json")
-    digest=hashlib.sha256((ROOT/"language.py").read_text(encoding="utf8").encode()).hexdigest()
+    digest=hashlib.sha256((ROOT/"backend/language.py").read_text(encoding="utf8").encode()).hexdigest()
     assert digest==challenge["router_sha256"],"Router changed. Preserve the original report and use fresh prompts."
     cases=[(q,goal,route(q)[0]) for goal,qs in CHALLENGE.items() for q in qs]
     assert cases==[(r["question"],r["expected"],r["predicted"]) for r in challenge["results"]]

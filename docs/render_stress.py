@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 here=Path(__file__).resolve().parent
-reports=[json.loads((here.parent/name).read_text()) for name in
+reports=[json.loads((here.parent/"reports"/name).read_text()) for name in
          ("parsing-stress.json","parsing-robust-stress.json")]
 assert reports[0]["n"]==reports[1]["n"]
 rows=[("clean","Original"),("dim_noise","Dim + noise"),("warm_cast","Warm tint"),

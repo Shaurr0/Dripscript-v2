@@ -19,19 +19,19 @@ Start from the existing [ML setup](ML.md) with the original ATR shards, split, r
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
-& $py prepare_parsing.py --shoes
-& $py train_footwear.py
-& $py -m unittest test_auto_scan test_garments
-& $py evaluate_auto_scan.py --install
+& $py -m ml.prepare_parsing --shoes
+& $py -m ml.train_footwear
+& $py -m unittest tests.test_auto_scan tests.test_garments
+& $py -m ml.evaluate_auto_scan --install
 ```
 
 The cache builder checks the original split assignment. The training run starts from the deployed four-class MobileNet pyramid, adds a fifth output and fine-tunes all layers for five epochs with mixed precision, batches of 32 and simulated camera degradation. Selection maximizes the sum of validation footwear IoU, mean IoU of the three original clothing classes and exact visible-class set accuracy.
 
 ## Interpretation
 
-[Pixel evaluation](../footwear-results.json) uses all 1,819 test images. The IoU array is ordered background, upper, lower, dress, footwear. The original parser had no shoe output. Its zero shoe recall cannot serve as a baseline for the full scanner, which already had CLIP. The footwear presence metric requires at least 0.3% of pixels. Other clothing classes require 1.2% each.
+[Pixel evaluation](../reports/footwear-results.json) uses all 1,819 test images. The IoU array is ordered background, upper, lower, dress, footwear. The original parser had no shoe output. Its zero shoe recall cannot serve as a baseline for the full scanner, which already had CLIP. The footwear presence metric requires at least 0.3% of pixels. Other clothing classes require 1.2% each.
 
-[Routing evaluation](../auto-routing-results.json) samples 128 images per split with seed 195 (first 128 shuffled validation images and second 128 shuffled test images), excluding frames with no qualifying clothing. Both versions see the same resized ATR images. Each visible class counts once, including a single pair of shoes. Dresses map to the generic single-item route. This evaluates review card count and broad category routing before fine-grained descriptions and brand inference. It does not measure arbitrary object counts, overlapping garments, phone photos or brand recognition.
+[Routing evaluation](../reports/auto-routing-results.json) samples 128 images per split with seed 195 (first 128 shuffled validation images and second 128 shuffled test images), excluding frames with no qualifying clothing. Both versions see the same resized ATR images. Each visible class counts once, including a single pair of shoes. Dresses map to the generic single-item route. This evaluates review card count and broad category routing before fine-grained descriptions and brand inference. It does not measure arbitrary object counts, overlapping garments, phone photos or brand recognition.
 
 The first validation run at a minimum shoe area of 0.3% scored 40 correct footwear routes in 46 predictions. A subsequent sweep varies the predicted mask threshold from 0.3% to 2% on validation only, keeping the reference labels fixed. Among passing candidates it prefers exact category match, then precision. The second routing test sample excludes the first routing trial. Both samples come from the same test partition used in pixel evaluation.
 
@@ -52,6 +52,6 @@ The route still missed footwear in 74 of 102 positive test photos. The high prec
 
 ## Separate catalogue experiment
 
-Run `& $py train_catalog.py` with the two product catalogue shards and MobileNet weights already present. This trains a 21-way linear head on frozen MobileNet features, including track pants, leggings, sweaters and seven footwear categories. It uses a deterministic thumbnail-based 80/10/10 split and selects the epoch on validation macro F1. [Catalogue results](../catalog-results.json) are specific to the product photos. A catalogue label such as casual shoes does not distinguish sneakers from loafers. This head stays offline pending an evaluation on real phone images.
+Run `& $py -m ml.train_catalog` with the two product catalogue shards and MobileNet weights already present. This trains a 21-way linear head on frozen MobileNet features, including track pants, leggings, sweaters and seven footwear categories. It uses a deterministic thumbnail-based 80/10/10 split and selects the epoch on validation macro F1. [Catalogue results](../reports/catalog-results.json) are specific to the product photos. A catalogue label such as casual shoes does not distinguish sneakers from loafers. This head stays offline pending an evaluation on real phone images.
 
 The catalogue contains 24,931 distinct thumbnails across these classes. Training used 19,931 images and selection used 2,490. On 2,510 test images, accuracy reached 87.81% and macro F1 reached 79.48%. F1 ranged from 19.61% on flats to 96.55% on backpacks. The split does not guarantee separation of closely related products.

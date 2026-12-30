@@ -43,6 +43,6 @@ The local design study uses a temporary sample wardrobe. Its outfit suggestions,
 
 - The scan queue carries an alpha channel through the encrypted draft. Review lets the owner select a view. Saving the cutout writes a separate encrypted PNG into the account’s cutouts table. The original RGB crop remains available to the models and for individual review. A permanent delete removes both.
 - Start with single garments. A foreground mask on a worn outfit may include the person. If the result is incomplete or includes unrelated objects, offer the reviewed crop or a retake. Do not invent missing fabric or reshape a garment into a pose.
-- [Ranking](../../outfits.py) returns a top, bottom and optional shoes. The example overshirt occupies the top slot. Outerwear can be a wardrobe label filter. A separate fourth layer would require a ranking change.
+- [Ranking](../../backend/outfits.py) returns a top, bottom and optional shoes. The example overshirt occupies the top slot. Outerwear can be a wardrobe label filter. A separate fourth layer would require a ranking change.
 - POST /api/outfits/swap resolves the supplied IDs in the active personal or demo catalog. The backend pins unchanged slots, omits the selected piece, reranks and verifies that precisely one ID changed. Empty results leave the original outfit in place.
-- The desktop app uses the existing JavaScript fetch wrapper and FastAPI service. Contract tests in test_desktop.py cover ownership, image fidelity and locked swaps. A generated TypeScript client is still future work.
+- The desktop app uses the existing JavaScript fetch wrapper and FastAPI service. Contract tests in tests/test_desktop.py cover ownership, image fidelity and locked swaps. A generated TypeScript client is still future work.

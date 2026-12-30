@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 
 HERE=Path(__file__).resolve().parent
-probes=json.loads((HERE.parent/"probe-results.json").read_text())
+probes=json.loads((HERE.parent/"reports/probe-results.json").read_text())
 rows=[]
 for key,title in (("category","Garment type"),("cut","Trouser cut"),("fit","Top fit")):
     r=probes[key]

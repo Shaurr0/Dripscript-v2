@@ -3,7 +3,7 @@ import threading
 import time
 import webbrowser
 import uvicorn
-from wardrobe import app,accounts
+from backend.wardrobe import app,accounts
 
 if __name__=="__main__":
     os.environ.setdefault("DS_PRELOAD_SCANNER","1")

@@ -1,3 +1,3 @@
 @echo off
 cd /d "%~dp0"
-start "" ".venv\Scripts\pythonw.exe" "lens_key.py"
+start "" ".venv\Scripts\pythonw.exe" -m backend.lens_key

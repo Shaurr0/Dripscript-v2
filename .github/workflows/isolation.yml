@@ -20,20 +20,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - run: python verify_evidence.py && python -m unittest test_pilot
+      - run: python verify_evidence.py && python -m unittest tests.test_pilot
       - run: pip install -r requirements-api.txt
-      - run: python test_inference.py
-      - run: python test_pilot_access.py
-      - run: python test_garments.py
-      - run: python test_desktop.py
-      - run: python test_personal.py
-      - run: python test_isolation.py && python test_planner.py && python test_memory.py && python test_durable.py
+      - run: python -m tests.test_inference
+      - run: python -m tests.test_pilot_access
+      - run: python -m tests.test_garments
+      - run: python -m tests.test_desktop
+      - run: python -m tests.test_personal
+      - run: python -m tests.test_isolation && python -m tests.test_planner && python -m tests.test_memory && python -m tests.test_durable
       - run: |
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f init-db.sql
-          python test_isolation.py
-          python test_memory.py
-          python test_personal.py
-          python test_storage.py
+          python -m tests.test_isolation
+          python -m tests.test_memory
+          python -m tests.test_personal
+          python -m tests.test_storage
         env:
           DS_CI_DISPOSABLE: "yes"
           PGPASSWORD: ephemeral_ci_only

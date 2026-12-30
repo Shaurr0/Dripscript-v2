@@ -1,7 +1,7 @@
 # Blind wardrobe study
 
 **Status — planned, no participants or human results yet.** The public illustrated
-demo has no upload or feedback endpoints. Use the [private pilot launcher](../OPERATIONS.md#private-participant-deployment).
+demo has no upload or feedback endpoints. Use the [private pilot launcher](OPERATIONS.md#private-participant-deployment).
 Run the full app locally on each
 participant's device, using a fresh study account and the same build. Confirm
 setup works with one volunteer before recruitment. Keep the pilot separate if
@@ -58,7 +58,7 @@ disagreement. Keep zero-choice rows. Track ineligible and withdrawal totals
 separately without retaining withdrawn responses.
 
 ```powershell
-python pilot_report.py data/study/totals.csv
+python -m backend.pilot_report data/study/totals.csv
 ```
 
 The primary outcome gives each person with choices equal weight. Compute
@@ -76,5 +76,5 @@ follow-up request in their own words using fictional clothes. Collect these
 only with separate consent. Have someone label intended tools before running
 the router. Freeze the router hash, count abstentions as misses and report
 accuracy by tool. Evaluate context-dependent turns with their preceding turns
-separately. Keep prompts private. The [32-prompt challenge](../challenge-results.json)
+separately. Keep prompts private. The [32-prompt challenge](../reports/challenge-results.json)
 is an authored starting point. Its examples are now development data.

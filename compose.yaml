@@ -61,7 +61,7 @@ services:
       - ./data/outfit-demo:/app/data/outfit-demo:ro
   scanner:
     <<: *runtime
-    command: ["python","worker.py"]
+    command: ["python","-m","backend.worker"]
     mem_limit: 2560m
     ports: []
     healthcheck:

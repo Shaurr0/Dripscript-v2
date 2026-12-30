@@ -1,6 +1,6 @@
 # Local API and memory benchmark
 
-The [recorded run](../api-results.json) completed on a Ryzen 7 7435HS laptop with 24 GB RAM. Docker Desktop ran Linux x86-64 containers on Windows. Inference used CPU wheels and llama.cpp. No GPU was assigned to the containers. The Windows paging configuration was unchanged.
+The [recorded run](../reports/api-results.json) completed on a Ryzen 7 7435HS laptop with 24 GB RAM. Docker Desktop ran Linux x86-64 containers on Windows. Inference used CPU wheels and llama.cpp. No GPU was assigned to the containers. The Windows paging configuration was unchanged.
 
 ## HTTP latency
 
@@ -47,17 +47,17 @@ $env:APP_PASSWORD = [guid]::NewGuid().ToString('N')
 $env:DS_MODEL_PROFILE = 'compact'
 docker compose build web
 if ($LASTEXITCODE) { throw 'Image build failed' }
-.\.venv\Scripts\python.exe test_docker.py --benchmark --outfit
+.\.venv\Scripts\python.exe -m tests.test_docker --benchmark --outfit
 ```
 
-This replaces `api-results.json` after success. The outfit check needs the [ATR cache and parser](ML.md#reproduce). Omit `--outfit` when testing only the earlier stack. On non-Windows hosts the Windows memory section is omitted. Use `--storage-only` by itself for a shorter scan, storage and restart check. Never remove volumes belonging to a real wardrobe.
+This replaces `reports/api-results.json` after success. The outfit check needs the [ATR cache and parser](ML.md#reproduce). Omit `--outfit` when testing only the earlier stack. On non-Windows hosts the Windows memory section is omitted. Use `--storage-only` by itself for a shorter scan, storage and restart check. Never remove volumes belonging to a real wardrobe.
 
 ## Private pilot check
 
-[Pilot results](../pilot-backend-results.json) are from one sequential run on
+[Pilot results](../reports/pilot-backend-results.json) are from one sequential run on
 the Windows laptop with compact CPU inference, two throwaway accounts and
-public fixtures. Run `python test_docker.py --pilot --benchmark --outfit`
-after [building the local pilot](../OPERATIONS.md#private-participant-deployment).
+public fixtures. Run `python -m tests.test_docker --pilot --benchmark --outfit`
+after [building the local pilot](OPERATIONS.md#private-participant-deployment).
 This writes a separate file after cleanup. Use a quiet host and repeat before
 drawing conclusions about latency.
 

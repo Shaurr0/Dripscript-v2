@@ -54,15 +54,15 @@ Four corrections and zero observed regressions are a small gain. Seven outerwear
 The audit runs the desktop detector, product gate and any necessary fallback. It skips downstream attribute work when the family is already known and replays images eligible for a change, verifying that detection groups and scores match. The separate Fashionpedia check screened 902 validation photos after the first 256. Eight passed the background filter and neither new branch changed a decision. This is a narrow safeguard against changing outfit scans.
 
 ```powershell
-& .\.venv\Scripts\python.exe audit_product_routing.py
-& .\.venv\Scripts\python.exe -c "import wardrobe, evaluate_product_guard as guard; guard.main(True)"
+& .\.venv\Scripts\python.exe -m ml.audit_product_routing
+& .\.venv\Scripts\python.exe -c "from backend import wardrobe; from ml import evaluate_product_guard as guard; guard.main(True)"
 ```
 
 ## Shoe types
 
 The shoe classifier reuses the whole image vector when a product is accepted as footwear. It weighs eight shoe types and abstains below a validation-selected margin of 0.2577. The existing crop suggestion is still available under **Original predictions** if they disagree. The preview can restore small dark holes enclosed by a product mask on a bright background. The RGB pixels stay unchanged.
 
-Polyvore listings mentioning exactly one supported shoe type in the title and URL supplied weak labels. The training set contains 85 photos per class, validation 17 and test 90. Listing text never enters the image classifier. It can still supply noisy labels. [Eight-class results](../shoe-type-results.json) show test macro F1 of 0.841 against 0.699 for eight CLIP prompts. The classifier got 454 of 481 above-margin choices right out of 720 test images.
+Polyvore listings mentioning exactly one supported shoe type in the title and URL supplied weak labels. The training set contains 85 photos per class, validation 17 and test 90. Listing text never enters the image classifier. It can still supply noisy labels. [Eight-class results](../reports/shoe-type-results.json) show test macro F1 of 0.841 against 0.699 for eight CLIP prompts. The classifier got 454 of 481 above-margin choices right out of 720 test images.
 
 On an 80-image subset with the rest of the scanner running, 45 exact types became 60. The new model participated in 53 scans, and two photos still had the wrong item count. Flats and slippers were missing from the old type menu and accounted for eight of the 15 extra hits. On the six previously available types, the result changed from 45/60 to 52/60. This small check uses the same listing-derived labels.
 
@@ -111,7 +111,7 @@ Run the exact tensor check in a fresh desktop process with the local weights. Re
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
 $env:DS_CHECK_CLIP = "1"
-& $py -m unittest test_fast_clip
+& $py -m unittest tests.test_fast_clip
 Remove-Item Env:DS_CHECK_CLIP
 ```
 
@@ -130,16 +130,16 @@ To compare identical local samples, start each command as a new process. The ben
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
 $env:DS_FAST_SCAN = "0"
-& $py benchmark_scan_startup.py --preload runs/sample.jpg
+& $py -m ml.benchmark_scan_startup --preload runs/sample.jpg
 Remove-Item Env:DS_FAST_SCAN
-& $py benchmark_scan_startup.py --preload runs/sample.jpg
-& $py benchmark_scan_startup.py --preload --delay 25 runs/sample.jpg
-& $py -m unittest test_scan_startup test_inference
+& $py -m ml.benchmark_scan_startup --preload runs/sample.jpg
+& $py -m ml.benchmark_scan_startup --preload --delay 25 runs/sample.jpg
+& $py -m unittest tests.test_scan_startup tests.test_inference
 ```
 
 ## Training and reproduction
 
-[Classifier results](../product-results.json) include class counts, confusion matrices and per-class scores. The training script reserves Polyvore test item IDs first, then validation, then training. It skips duplicate hashes of 32 by 32 RGB previews across sampled splits. Similar views of the same style may remain. A frozen ViT-B-32 encoder feeds a centered linear ridge classifier. The penalty maximizes validation macro F1. No private uploads or user corrections enter this training set.
+[Classifier results](../reports/product-results.json) include class counts, confusion matrices and per-class scores. The training script reserves Polyvore test item IDs first, then validation, then training. It skips duplicate hashes of 32 by 32 RGB previews across sampled splits. Similar views of the same style may remain. A frozen ViT-B-32 encoder feeds a centered linear ridge classifier. The penalty maximizes validation macro F1. No private uploads or user corrections enter this training set.
 
 The product classifier used 4,900 training, 1,050 validation and 1,050 test photos across six clothing groups plus Other. Macro F1 on the seven-way test was 0.956 against 0.867 with seven text prompts. With a 99% validation accuracy target on accepted examples, the selected margin was 0.4227. On test, 910 of 924 above-margin choices were correct, including Other. The app separately rejects Other and checks the background. These numbers describe a classifier on catalog images.
 
@@ -147,9 +147,9 @@ Use PowerShell from the project directory with the local dependencies, CLIP chec
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
-& $py train_products.py
-& $py train_shoe_types.py
-& $py prepare_scan_text.py
+& $py -m ml.train_products
+& $py -m ml.train_shoe_types
+& $py -m ml.prepare_scan_text
 ```
 
 The first run caches embeddings under `data/polyvore/`. Regenerate the corresponding feature cache if you change the encoder, data, labels, prompts or preprocessing. Review the candidates in `runs/`. The product comparison reads the candidate directly and the crop verifier uses the installed head. Use matching versions when comparing results. To install for the first time and check the active weights, run the commands below.
@@ -157,13 +157,13 @@ The first run caches embeddings under `data/polyvore/`. Regenerate the correspon
 ```powershell
 Copy-Item runs/product-candidate.pt runs/product-family.pt
 Copy-Item runs/shoe-type-candidate.pt runs/shoe-type.pt
-& $py evaluate_scan_routing.py --follow-up
-& $py evaluate_product_scan.py
-& $py evaluate_product_guard.py
-& $py evaluate_closeups.py
-& $py evaluate_shoe_types.py
-& $py evaluate_neutrals.py
-& $py -m unittest test_auto_scan test_instances test_instance_scan test_scan_experience
+& $py -m ml.evaluate_scan_routing --follow-up
+& $py -m ml.evaluate_product_scan
+& $py -m ml.evaluate_product_guard
+& $py -m ml.evaluate_closeups
+& $py -m ml.evaluate_shoe_types
+& $py -m ml.evaluate_neutrals
+& $py -m unittest tests.test_auto_scan tests.test_instances tests.test_instance_scan tests.test_scan_experience
 ```
 
 The colour check uses the two local fashion catalog Parquet files under `data/`. Once the script saves foreground statistics, `--cached` replays the colour decisions without repeating segmentation.
