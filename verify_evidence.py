@@ -1,0 +1,68 @@
+"""Verify published numbers from saved reports without model weights or user data."""
+import json
+from pathlib import Path
+from math import isclose
+from evaluate_challenge import CHALLENGE
+from language import route
+import hashlib
+ROOT=Path(__file__).resolve().parent
+
+def read(name):
+    return json.loads((ROOT/name).read_text(encoding="utf8"))
+
+def check_classifier(file, expected, per_class):
+    report = read(file)
+    n = len(report["labels"])
+    assert report["per_group"]["test"] == per_class
+    scores = []
+    for kind in ("baseline","classifier"):
+        result = report[kind]
+        cm = result["confusion"]
+        assert len(cm) == n and all(len(r) == n and sum(r) == per_class for r in cm)
+        hits = sum(cm[i][i] for i in range(n))
+        assert isclose(hits / (n * per_class), result["accuracy"], abs_tol=1e-6)
+        f1 = sum(2 * cm[i][i] / (per_class + sum(row[i] for row in cm)) for i in range(n)) / n
+        assert isclose(f1, result["macro_f1"], abs_tol=1e-6)
+        scores.append(round(f1,3))
+    assert scores == expected
+    accepted = report["test_accepted"]
+    assert 0 < accepted["count"] <= per_class * n
+    assert isclose(accepted["correct"] / accepted["count"], accepted["accuracy"], abs_tol=1e-6)
+    print(file, n * per_class, "test products, prompt and learned macro F1", *scores)
+
+
+def check():
+    check_classifier("product-results.json", [.867,.956], 150)
+    check_classifier("shoe-type-results.json", [.699,.841], 90)
+    test=read("parsing-robust-results.json")["test"]
+    cm=test["confusion"]
+    assert sum(map(sum,cm))==test["n"]*128*192
+    ious=[]
+    for j,name in enumerate(["other","upper","lower","dress"]):
+        hit=cm[j][j]
+        union=sum(cm[j])+sum(row[j] for row in cm)-hit
+        ious.append(hit/union)
+        assert isclose(ious[-1],test["iou"][name])
+    miou=sum(ious[1:])/3
+    assert isclose(miou,test["mean_clothing_iou"]) and round(miou*100,2)==56.17
+    print(f"ATR on {test['n']} images, clothing mIoU {miou:.2%}")
+    base=read("ranking-dedup.json")
+    result=read("conditional-results.json")[str(base["seed"])]
+    assert base["queries"]==result["queries"]==1984 and base["candidates"]==10
+    assert isclose(base["pair_model"]["recall@3"],result["baseline"]["recall3"])
+    values=[3/base["candidates"],base["cosine"]["recall@3"],result["baseline"]["recall3"],result["conditional"]["recall3"]]
+    assert [round(v*100,2) for v in values]==[30,51.11,54.18,58.87]
+    print("10-way Recall@3, random / cosine / original / conditional",*(f"{v:.2%}" for v in values))
+    challenge=read("challenge-results.json")
+    digest=hashlib.sha256((ROOT/"language.py").read_text(encoding="utf8").encode()).hexdigest()
+    assert digest==challenge["router_sha256"],"Router changed. Preserve the original report and use fresh prompts."
+    cases=[(q,goal,route(q)[0]) for goal,qs in CHALLENGE.items() for q in qs]
+    assert cases==[(r["question"],r["expected"],r["predicted"]) for r in challenge["results"]]
+    assert len(cases)==challenge["count"]==32
+    assert sum(g==p for _,g,p in cases)==challenge["correct"]==25
+    assert sum(p is None for _,_,p in cases)==challenge["abstained"]==5
+    print("Router 25 correct, 5 abstentions, 2 errors")
+
+if __name__=="__main__":
+    if not __debug__:raise SystemExit("Run with assertions enabled")
+    check()

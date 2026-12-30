@@ -1,0 +1,79 @@
+name: Wardrobe isolation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: ephemeral_ci_only
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 12
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python verify_evidence.py && python -m unittest test_pilot
+      - run: pip install -r requirements-api.txt
+      - run: python test_inference.py
+      - run: python test_pilot_access.py
+      - run: python test_garments.py
+      - run: python test_desktop.py
+      - run: python test_personal.py
+      - run: python test_isolation.py && python test_planner.py && python test_memory.py && python test_durable.py
+      - run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f init-db.sql
+          python test_isolation.py
+          python test_memory.py
+          python test_personal.py
+          python test_storage.py
+        env:
+          DS_CI_DISPOSABLE: "yes"
+          PGPASSWORD: ephemeral_ci_only
+          APP_PASSWORD: disposable_app_ci
+          DS_POSTGRES: postgresql://dripscript:disposable_app_ci@localhost:5432/postgres
+          DS_REDIS: redis://localhost:6379/0
+      - run: for file in web/*.js; do node --check "$file"; done
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      APP_PASSWORD: temporary_ci_app
+      PG_PASSWORD: temporary_ci_postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start disposable services without ML assets
+        run: |
+          mkdir -p runs data/fashionclip data/outfit-demo data/qwen
+          touch data/clip.safetensors data/u2netp.onnx
+          docker compose build web
+          docker compose up --no-build --wait --wait-timeout 150
+      - name: Confirm the web service can access both stores
+        run: |
+          docker compose exec -T web python - <<'PY'
+          import requests, secrets, time
+          s=requests.Session()
+          root="http://127.0.0.1:8765"
+          s.post(root+"/auth/register",json=dict(name="smoke",password=secrets.token_hex(16)),timeout=10).raise_for_status()
+          assert s.get(root+"/api/ready",timeout=10).json()==dict(ready=True,storage="postgres",cache="online")
+          assert s.get(root+"/api/items",timeout=10).json()==[]
+          # Invalid input lets us exercise the separate worker without ML weights.
+          response=s.post(root+"/api/jobs/scan",files={"photo":("broken.jpg",b"invalid")},timeout=10)
+          assert response.status_code==202
+          url=root+"/api/jobs/"+response.json()["job"]
+          for _ in range(30):
+              status=s.get(url,timeout=10)
+              if status.status_code==422:break
+              assert status.json()["state"]=="pending"
+              time.sleep(1)
+          else:raise AssertionError("Scanner did not consume the queued job")
+          PY
+      - if: always()
+        run: docker compose down -v

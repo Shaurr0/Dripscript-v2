@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 624" role="img" aria-labelledby="title desc">
+ <title id="title">DripScript local Docker architecture</title>
+ <desc id="desc">The browser uses a loopback FastAPI service. The web process and a separate worker exchange encrypted jobs and previews through SQLite. The web service stores wardrobe records and vectors in PostgreSQL and caches features in Redis. Both processes share an exclusive inference lock.</desc>
+ <defs>
+  <marker id="arr" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto-start-reverse"><path d="M0 0 8 4 0 8Z" fill="#47685c"/></marker>
+  <style>
+   text{font-family:Arial,sans-serif;fill:#153b31} .tag{font:700 14px monospace;letter-spacing:1.5px;fill:#49665c}
+   .h{font-weight:700;font-size:23px}.body{font-size:17px}.card{fill:#fff;stroke:#c1cfc5;stroke-width:1.5}
+   .conn{fill:none;stroke:#47685c;stroke-width:2;marker-start:url(#arr);marker-end:url(#arr)}
+   .white{fill:white}.acid{fill:#d0f88e}
+  </style>
+ </defs>
+ <rect width="1120" height="624" rx="22" fill="#f5f6ee"/>
+ <text x="36" y="42" class="tag">DRIPSCRIPT  /  LOCAL DOCKER STACK</text>
+ <text x="36" y="86" font-size="34" font-weight="bold">From upload to private wardrobe</text>
+ <g class="conn">
+  <path d="M250 192H300"/><path d="M541 192H591"/><path d="M823 192H873"/>
+  <path d="M385 273V307H184V345"/><path d="M463 273V307H550V345"/>
+  <path d="M707 273V291H976V345"/>
+ </g>
+ <rect x="36" y="119" width="206" height="146" rx="14" class="card"/>
+ <text x="55" y="150" class="tag">01  /  CLIENT</text><text x="55" y="188" class="h">Browser</text>
+ <text x="55" y="219" class="body">Upload and review</text><text x="55" y="243" class="body">127.0.0.1 · 8765</text>
+ <rect x="308" y="119" width="225" height="146" rx="14" fill="#153b31"/>
+ <text x="327" y="150" class="tag acid">02  /  WEB</text><text x="327" y="188" class="h white">FastAPI</text>
+ <text x="327" y="219" class="body white">Session → account</text><text x="327" y="243" class="body white">Search and ranking</text>
+ <rect x="599" y="119" width="216" height="146" rx="14" fill="#d9f3ba"/>
+ <text x="618" y="150" class="tag">03  /  QUEUE</text><text x="618" y="188" class="h">SQLite</text>
+ <text x="618" y="219" class="body">Encrypted uploads</text><text x="618" y="243" class="body">Leases and drafts</text>
+ <rect x="881" y="119" width="203" height="146" rx="14" class="card"/>
+ <text x="900" y="150" class="tag">04  /  WORKER</text><text x="900" y="188" class="h">Scanner</text>
+ <text x="900" y="219" class="body">Crop and classify</text><text x="900" y="243" class="body">Detect logos</text>
+ <rect x="36" y="353" width="312" height="136" rx="14" class="card"/>
+ <text x="55" y="383" class="tag">DB  /  PERSISTENT</text><text x="55" y="417" class="h">PostgreSQL + pgvector</text>
+ <text x="55" y="447" class="body">One schema per account</text><text x="55" y="471" class="body">Crops, reviews, ratings, vectors</text>
+ <rect x="374" y="353" width="326" height="136" rx="14" class="card"/>
+ <text x="393" y="383" class="tag">CACHE  /  15 MINUTES</text><text x="393" y="417" class="h">Redis</text>
+ <text x="393" y="447" class="body">Encrypted image features</text><text x="393" y="471" class="body">Scoped by account and image</text>
+ <rect x="726" y="353" width="358" height="136" rx="14" class="card"/>
+ <text x="745" y="383" class="tag">SHARED  /  LOCAL VOLUMES</text><text x="745" y="417" class="h">Accounts and keys</text>
+ <text x="745" y="447" class="body">Separate account and queue files</text><text x="745" y="471" class="body">Encryption key on its own volume</text>
+ <rect x="36" y="519" width="1048" height="74" rx="12" fill="#e0e9e3"/>
+ <text x="55" y="550" class="tag">MEMORY CONTROL</text><text x="55" y="576" class="body">The web app and scanner share one inference lock. Model weights are mounted read-only.</text>
+</svg>

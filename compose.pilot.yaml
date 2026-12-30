@@ -1,0 +1,14 @@
+services:
+  web:
+    networks: [default, entry]
+    environment:
+      DS_PILOT: "1"
+      DS_MODEL_PROFILE: compact
+  scanner:
+    environment:
+      DS_PILOT: "1"
+      DS_MODEL_PROFILE: compact
+networks:
+  entry: {}
+  default:
+    internal: true

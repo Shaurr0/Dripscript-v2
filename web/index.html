@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DripScript · Wardrobe</title><link rel="icon" href="/web/mark.svg">
+<meta name="wardrobe-session" content="SESSION_MARKER">
+<link rel="preload" href="/web/manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/web/style.css">
+<header>
+<nav aria-label="Main"><button id="today">Today</button><button id="closet">Wardrobe</button><button id="looks">Stylist</button><button id="lab">Planner</button></nav>
+<button id="brand" class="logo">DripScript</button>
+<div class="row actions">
+<button id="find" aria-label="Search wardrobe"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="M16 16l6 6"/></svg></button>
+<button class="navy" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Add clothes</button>
+<button id="account" aria-label="Account settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="5"/><path d="M3 22c0-11 18-11 18 0"/></svg></button>
+</div></header>
+<dialog id="info" aria-labelledby="infoTitle"><section><h2 id="infoTitle"></h2><button id="dismissInfo">Close</button></section><div id="bodyInfo"></div></dialog>
+<dialog id="swap" aria-labelledby="swapTitle"><section><h2 id="swapTitle"></h2><button id="cancelSwap">Cancel</button></section>
+<p id="swapStatus" role="status"></p><div id="options"></div><button id="usePiece" class="primary" disabled>Use selection</button></dialog>
+<dialog id="settings" aria-labelledby="accountHeading">
+<section><h2 id="accountHeading">Account settings</h2><button id="dismiss">Close</button></section>
+<section><p id="sessionInfo"></p><button id="logout" class="link">Sign out</button></section>
+<form id="security">
+<label>Action<select id="operation">
+<option value="code">Generate a one-time recovery code</option>
+<option value="password">Change password</option>
+<option value="revoke">Sign out other sessions</option>
+</select></label>
+<p id="consequence"></p>
+<label>Current password<input type="password" autocomplete="current-password" id="current" required minlength="12" maxlength="128"></label>
+<label id="newRow" hidden>New password<input type="password" autocomplete="new-password" id="replacement" minlength="12" maxlength="128" required disabled></label>
+<button class="primary" id="apply">Confirm</button>
+</form>
+<p id="securityStatus" role="status"></p>
+<label hidden id="savedCode">Copy this code now and keep it in your password manager. It appears only once.<input readonly autocomplete="off" id="recoveryCode"></label>
+</dialog>
+<main id="wardrobe" hidden>
+<section><h1 id="heading">Wardrobe</h1><button id="archive" class="link" aria-label="View archived clothes">Archive</button>
+<div class="finder"><select id="method" aria-label="Search method"><option value="items">Keywords</option><option value="search">Semantic</option></select><input maxlength="300" type="search" id="search" placeholder="Search your clothes" aria-label="Search garments"></div></section>
+<section class="tools"><nav id="filters" aria-label="Categories"></nav>
+<select id="sort" aria-label="Sort items"><option>Newest first</option><option>Oldest first</option><option>By color</option></select></section>
+<p id="count" role="status"></p><div id="grid"></div></main>
+<main id="home"><div id="todayStatus" role="status">Opening your wardrobe…</div><div id="lookAnnouncement" role="status" class="visuallyHidden"></div><div id="stage"></div></main>
+<template id="welcome">
+ <div class="hero">
+ <div class="welcome">
+  <div>
+  <h1>Your first<br>outfit</h1><p class="guide"></p>
+  <div class="row"><button class="primary start">＋ Add clothes</button><button class="link demo">Try the demo wardrobe</button></div></div>
+  <div class="pattern"><img src="/web/pattern.svg" alt=""><button class="addTop" aria-label="Add a top"></button><button class="addBottom" aria-label="Add a bottom"></button></div>
+ </div>
+ <div class="band"><div><h2>01　Lay it flat</h2>Use a plain background.</div><div><h2>02　Frame the clothes</h2>Keep each piece fully visible.</div><div><h2>03　Review the scan</h2>Check the cutout and labels.</div></div>
+ </div>
+</template>
+<template id="cover">
+ <div class="hero todayLook">
+  <div class="cover">
+   <div class="kicker"><span></span><button class="link collection">Return to my wardrobe</button></div>
+   <div class="poster" aria-hidden="true">TODAY</div>
+   <div class="composition"></div>
+   <div class="caption">
+    <h1></h1>
+    <p class="shoeLine"></p>
+    <div class="row">
+     <button class="primary another"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6h3c6 0 7 12 13 12h4m-4-4 4 4-4 4M2 18h3q2 0 4-3M15 8q1-2 3-2h4m-4-4 4 4-4 4"/></svg>Try another look</button>
+     <button class="link previous">Previous</button>
+     <button class="link why">Why these pieces?</button>
+    </div>
+    <div class="context">
+     <div class="weather"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 19a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4.5 4.5 0 0 1 0 9Z"/></svg><span></span></div>
+     <div class="votes" role="group" aria-label="Rate this outfit"></div>
+    </div>
+   </div>
+  </div>
+  <div class="band"></div>
+  <template class="voteIcon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 10v11H3V10zM7 11c4-3 5-6 5-9 4 0 4 4 3 7h5q2 0 1 4l-2 7q0 1-3 1H7"/></svg></template>
+  <template class="cameraIcon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="12" r="4"/></svg></template>
+  <template class="swapIcon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18l-4-4M21 17H3l4 4"/></svg></template>
+ </div>
+</template>
+<main id="stylist" hidden>
+<section><h1>Stylist</h1><button id="openCompare" class="outline">Blind comparison</button><select id="source" aria-label="Wardrobe"><option value="mine">My wardrobe</option><option value="demo">Demo wardrobe (illustrated)</option></select></section>
+<div id="question"></div>
+<h2>Outfit ideas</h2>
+<div class="customize">
+<details id="memory" class="local-tools">
+<summary>Style preferences &amp; memory</summary>
+<p id="memoryState" role="status"></p>
+<p>Optional. Saving remembers your last 12 stylist conversations and 8 recent top and bottom pairs in this collection. Suggestions use your ratings and favor fresh combinations.</p>
+<form id="profile">
+<div class="fields">
+<label>Prefer<input id="prefer" maxlength="100" placeholder="Black, oversized, denim"></label>
+<label>Always exclude<input id="avoid" maxlength="100" placeholder="Shorts, red"></label>
+<label>Usual occasion<select id="occasion"><option>Auto</option><option>College</option><option>Office</option><option>Dinner</option><option>Gym</option><option>Formal</option></select></label>
+<label>Typical weather<select id="climateDefault"><option>Auto</option><option>Hot</option><option>Mild</option><option>Cold</option></select></label>
+</div>
+<p>Use comma-separated labels. Explicit weather and occasions in the current request take priority over defaults.</p>
+<button id="remember" class="primary">Save and enable memory</button>
+<button id="forget" type="button">Forget preferences and chats</button>
+<button id="resetTaste" type="button">Clear memory and ratings</button>
+</form>
+<div id="conversations"></div>
+</details>
+<details id="board"><summary>Style board · <output id="refCount">0</output> references</summary>
+<p>Choose multiple outfit photos or a ZIP. JPG, PNG and WebP · 12 MB per file or ZIP · 100 references maximum. Resized images stay on this laptop.</p>
+<input id="refs" multiple type="file" accept=".zip,.jpg,.jpeg,.png,.webp" aria-label="Style references">
+<button id="importRefs">Import photos</button>
+<p id="refStatus" role="status"></p><div id="gallery"></div></details>
+<label><input type="checkbox" id="useRefs" disabled> Use style board with AI ranking</label>
+</div><form id="brief">
+<section>
+
+<select id="engine" aria-label="Scoring"><option value="ai">AI + rules</option><option value="rules">Rules only</option></select>
+<select id="weather" aria-label="Weather"><option value="Auto">Weather from prompt</option><option>Hot</option><option>Mild</option><option>Cold</option></select>
+<label><input type="checkbox" id="shoes"> Require shoes</label>
+</section>
+<section><input id="prompt" aria-label="Outfit request" maxlength="240" placeholder="Casual dinner, preferably black, no shorts"><button class="primary" id="generate">Suggest outfits</button></section>
+<section>
+<label><input type="checkbox" id="personalize" checked> Use my ratings and recent looks</label>
+<label><input type="checkbox" id="favorRecent" checked> Give recent ratings more weight</label>
+<label><input type="checkbox" id="unrated"> Only unrated looks</label>
+</section>
+<p>Try “Dinner with my black jeans, no sneakers”. Required pieces and exclusions use saved labels.</p>
+</form>
+<details class="local-tools" id="taste">
+<summary>What has the stylist learned?</summary>
+<p id="progressTaste" role="status"></p><div id="visualTaste"></div>
+<p>Compare two unrated looks where AI ranking with and without your ratings disagrees. Both use the same brief and saved preferences. Your pick measures preference and never trains the model.</p>
+<button type="button" id="compareTaste">Start blind comparison</button>
+<div id="round" role="status"></div>
+</details>
+<p id="summary" role="status"></p>
+<div id="ideas"></div>
+</main>
+<main id="planner" hidden>
+<section><h1>Planner</h1><div id="choice"></div></section>
+<nav class="tools" id="planTabs" aria-label="Planner tools"></nav><div class="planning">
+<form id="planForm">
+<h3 id="planHeading"></h3><section class="nativeTool"><select id="task" tabindex="-1" aria-label="Planner tool"><option value="buy">Should I buy this?</option><option value="pack">Pack a trip</option><option value="stats">Wardrobe analytics</option></select>
+<select id="collection" aria-label="Planner wardrobe"><option value="mine">My wardrobe</option><option value="demo">Demo wardrobe (illustrated)</option></select></section>
+<section><label>Minimum pairing score<input id="threshold" type="number" min="0" max="100" required value="65"></label>
+<label>Weather<select id="climate"><option>Mild</option><option>Hot</option><option>Cold</option></select></label></section>
+<div id="trip" hidden><section><label>Days<input id="days" type="number" value="4" min="1" max="21"></label><label>Clothing budget (kg)<input id="kg" type="number" min="0.1" max="50" value="2" step="0.01"></label></section>
+<p>One distinct top + bottom combination per day. Rewearing pieces is allowed. Reserve space separately for shoes, luggage and other essentials.</p></div>
+<div id="purchase"><label>Item to consider<input id="candidate" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<section><select id="role" aria-label="Item category"><option>Top</option><option>Bottom</option></select><button type="button" id="previewBuy">Scan candidate</button></section>
+<p>Local preview only. This won’t add the item to your wardrobe.</p><div id="attributes"></div></div>
+<button class="primary" id="analyze">Check purchase</button>
+</form>
+<div><p id="planStatus" role="status"></p><div id="report"></div></div></div></main>
+<dialog id="modal"><section><h2 id="title"></h2><button id="close" aria-label="Close">✕</button></section>
+<form id="upload">
+<label>Photo<input id="photo" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+<p>Upload one piece or a full look. Review each detected item before saving.</p>
+<details><summary>Optional fit analysis</summary>
+<label><input id="full" type="checkbox"> Estimate trouser cut if both legs and hems are visible</label></details>
+<button id="scan" class="primary">Scan locally</button><p>JPG, PNG or WebP · Up to 12 MB. First scan may take a few seconds.</p>
+</form>
+<div id="reviews"></div><p id="notice" role="status"></p>
+</dialog>
+<script src="/web/app.js"></script><script src="/web/account.js"></script><script src="/web/outfits.js"></script><script src="/web/memory.js"></script><script src="/web/planner.js"></script><script src="/web/today.js"></script></html>

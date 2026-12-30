@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en" data-pilot="PILOT_MODE"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DripScript · Account</title><link rel="preload" href="/web/manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/web/style.css">
+<link rel="icon" href="/web/mark.svg">
+<body class="login"><div class="signArt"><div class="logo">DripScript</div><img src="/web/sign-in.png" alt=""></div>
+<main><span class="cap">Personal wardrobe</span><h1 id="title">Sign in</h1>
+<p id="intro">Your clothes, references and feedback belong to your account.</p>
+<form id="auth"><label>Username<input id="name" autocomplete="username" required pattern="[A-Za-z0-9_.\-]{3,32}" title="3–32 letters, numbers, underscores, hyphens or periods"></label>
+<label id="codeRow" hidden><span id="codeTitle">One-time recovery code</span><input type="password" id="code" maxlength="100" autocomplete="off" disabled></label>
+<label><strong id="passwordTitle">Password</strong><input type="password" id="password" minlength="12" maxlength="128" autocomplete="current-password" required></label>
+<p>Use at least 12 characters. Save your password in a password manager.</p>
+<button id="submit" class="primary">Sign in</button> <button type="button" id="switch">Create account</button>
+<p id="notice" role="status"></p></form>
+<button type="button" class="link" id="recover">Use a recovery code</button></main>
+<script src="/web/login.js"></script></body></html>

@@ -1,0 +1,5 @@
+CREATE EXTENSION IF NOT EXISTS vector;
+\getenv app_password APP_PASSWORD
+CREATE ROLE dripscript LOGIN PASSWORD :'app_password';
+GRANT CREATE ON DATABASE postgres TO dripscript;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;

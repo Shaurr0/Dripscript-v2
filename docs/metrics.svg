@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 394" role="img" aria-labelledby="title desc">
+<title id="title">Accuracy on held-out catalog examples</title>
+<desc id="desc">Three linear classifiers improve on zero-shot OpenCLIP. Cut and fit use approximate listing labels.</desc>
+<style>text{font-family:Arial,sans-serif;fill:#173b30}.muted{fill:#4c665e;font-size:16px}.num{font-size:19px;font-weight:700}</style>
+<rect width="1000" height="394" fill="#f5f6ee" rx="18"/>
+<text x="32" y="45" font-size="26" font-weight="bold">Held-out accuracy</text>
+<circle cx="580" cy="36" r="7" fill="#fff" stroke="#62746a" stroke-width="3"/>
+<text x="597" y="42" font-size="17">Zero-shot CLIP</text>
+<circle cx="783" cy="36" r="8" fill="#136850"/>
+<text x="800" y="42" font-size="17">Trained classifier</text>
+<path d="M238 98 V330" stroke="#d0d9d1"/><text x="238" y="86" class="muted" text-anchor="middle">0%</text>
+<path d="M388 98 V330" stroke="#d0d9d1"/><text x="388" y="86" class="muted" text-anchor="middle">25%</text>
+<path d="M538 98 V330" stroke="#d0d9d1"/><text x="538" y="86" class="muted" text-anchor="middle">50%</text>
+<path d="M688 98 V330" stroke="#d0d9d1"/><text x="688" y="86" class="muted" text-anchor="middle">75%</text>
+<path d="M838 98 V330" stroke="#d0d9d1"/><text x="838" y="86" class="muted" text-anchor="middle">100%</text>
+<text x="917" y="86" text-anchor="middle" class="muted">Gain (pp)</text>
+<g transform="translate(0 136)">
+    <text x="32" y="0" class="num">Garment type</text><text x="32" y="22" class="muted">1,094 examples</text>
+    <path d="M769.444239616394 0 H817.1590571403503" stroke="#6eb58c" stroke-width="7"/>
+    <circle cx="769.444239616394" r="7" stroke="#62746a" stroke-width="3" fill="#fff"/>
+    <circle cx="817.1590571403503" r="8" fill="#136850"/>
+    <text x="769.444239616394" y="27" class="muted" text-anchor="end">88.6%</text>
+    <text x="817.1590571403503" y="-14" class="num" text-anchor="middle">96.5%</text>
+    <text x="917" y="7" text-anchor="middle" class="num">+8.0</text></g>
+<g transform="translate(0 212)">
+    <text x="32" y="0" class="num">Trouser cut</text><text x="32" y="22" class="muted">419 examples</text>
+    <path d="M505.78042912483215 0 H607.4510817527771" stroke="#6eb58c" stroke-width="7"/>
+    <circle cx="505.78042912483215" r="7" stroke="#62746a" stroke-width="3" fill="#fff"/>
+    <circle cx="607.4510817527771" r="8" fill="#136850"/>
+    <text x="505.78042912483215" y="27" class="muted" text-anchor="end">44.6%</text>
+    <text x="607.4510817527771" y="-14" class="num" text-anchor="middle">61.6%</text>
+    <text x="917" y="7" text-anchor="middle" class="num">+16.9</text></g>
+<g transform="translate(0 288)">
+    <text x="32" y="0" class="num">Top fit</text><text x="32" y="22" class="muted">224 examples</text>
+    <path d="M564.7857193946838 0 H642.4642806053162" stroke="#6eb58c" stroke-width="7"/>
+    <circle cx="564.7857193946838" r="7" stroke="#62746a" stroke-width="3" fill="#fff"/>
+    <circle cx="642.4642806053162" r="8" fill="#136850"/>
+    <text x="564.7857193946838" y="27" class="muted" text-anchor="end">54.5%</text>
+    <text x="642.4642806053162" y="-14" class="num" text-anchor="middle">67.4%</text>
+    <text x="917" y="7" text-anchor="middle" class="num">+12.9</text></g>
+<text x="32" y="367" class="muted">All examples before filtering by confidence. Cut and fit use approximate labels from product listings.</text></svg>

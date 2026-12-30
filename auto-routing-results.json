@@ -1,0 +1,259 @@
+{
+  "validation": {
+    "before": {
+      "n": 128,
+      "count_accuracy": 0.171875,
+      "exact": 0.1640625,
+      "footwear_hits": 4,
+      "footwear_predictions": 4,
+      "footwear_actual": 99,
+      "precision": 1.0,
+      "recall": 0.04040404040404041
+    },
+    "after": {
+      "n": 128,
+      "count_accuracy": 0.421875,
+      "exact": 0.4140625,
+      "footwear_hits": 38,
+      "footwear_predictions": 42,
+      "footwear_actual": 99,
+      "precision": 0.9047619047619048,
+      "recall": 0.3838383838383838
+    },
+    "proposals": 41
+  },
+  "minimum_area": 0.008,
+  "qualified": true,
+  "sweep": {
+    "0.003": {
+      "before": {
+        "n": 128,
+        "count_accuracy": 0.171875,
+        "exact": 0.1640625,
+        "footwear_hits": 4,
+        "footwear_predictions": 4,
+        "footwear_actual": 99,
+        "precision": 1.0,
+        "recall": 0.04040404040404041
+      },
+      "after": {
+        "n": 128,
+        "count_accuracy": 0.421875,
+        "exact": 0.4140625,
+        "footwear_hits": 40,
+        "footwear_predictions": 46,
+        "footwear_actual": 99,
+        "precision": 0.8695652173913043,
+        "recall": 0.40404040404040403
+      },
+      "proposals": 45
+    },
+    "0.004": {
+      "before": {
+        "n": 128,
+        "count_accuracy": 0.171875,
+        "exact": 0.1640625,
+        "footwear_hits": 4,
+        "footwear_predictions": 4,
+        "footwear_actual": 99,
+        "precision": 1.0,
+        "recall": 0.04040404040404041
+      },
+      "after": {
+        "n": 128,
+        "count_accuracy": 0.421875,
+        "exact": 0.4140625,
+        "footwear_hits": 40,
+        "footwear_predictions": 46,
+        "footwear_actual": 99,
+        "precision": 0.8695652173913043,
+        "recall": 0.40404040404040403
+      },
+      "proposals": 45
+    },
+    "0.005": {
+      "before": {
+        "n": 128,
+        "count_accuracy": 0.171875,
+        "exact": 0.1640625,
+        "footwear_hits": 4,
+        "footwear_predictions": 4,
+        "footwear_actual": 99,
+        "precision": 1.0,
+        "recall": 0.04040404040404041
+      },
+      "after": {
+        "n": 128,
+        "count_accuracy": 0.421875,
+        "exact": 0.4140625,
+        "footwear_hits": 40,
+        "footwear_predictions": 46,
+        "footwear_actual": 99,
+        "precision": 0.8695652173913043,
+        "recall": 0.40404040404040403
+      },
+      "proposals": 45
+    },
+    "0.006": {
+      "before": {
+        "n": 128,
+        "count_accuracy": 0.171875,
+        "exact": 0.1640625,
+        "footwear_hits": 4,
+        "footwear_predictions": 4,
+        "footwear_actual": 99,
+        "precision": 1.0,
+        "recall": 0.04040404040404041
+      },
+      "after": {
+        "n": 128,
+        "count_accuracy": 0.4296875,
+        "exact": 0.421875,
+        "footwear_hits": 40,
+        "footwear_predictions": 45,
+        "footwear_actual": 99,
+        "precision": 0.8888888888888888,
+        "recall": 0.40404040404040403
+      },
+      "proposals": 44
+    },
+    "0.008": {
+      "before": {
+        "n": 128,
+        "count_accuracy": 0.171875,
+        "exact": 0.1640625,
+        "footwear_hits": 4,
+        "footwear_predictions": 4,
+        "footwear_actual": 99,
+        "precision": 1.0,
+        "recall": 0.04040404040404041
+      },
+      "after": {
+        "n": 128,
+        "count_accuracy": 0.421875,
+        "exact": 0.4140625,
+        "footwear_hits": 38,
+        "footwear_predictions": 42,
+        "footwear_actual": 99,
+        "precision": 0.9047619047619048,
+        "recall": 0.3838383838383838
+      },
+      "proposals": 41
+    },
+    "0.01": {
+      "before": {
+        "n": 128,
+        "count_accuracy": 0.171875,
+        "exact": 0.1640625,
+        "footwear_hits": 4,
+        "footwear_predictions": 4,
+        "footwear_actual": 99,
+        "precision": 1.0,
+        "recall": 0.04040404040404041
+      },
+      "after": {
+        "n": 128,
+        "count_accuracy": 0.390625,
+        "exact": 0.3828125,
+        "footwear_hits": 34,
+        "footwear_predictions": 37,
+        "footwear_actual": 99,
+        "precision": 0.918918918918919,
+        "recall": 0.3434343434343434
+      },
+      "proposals": 36
+    },
+    "0.012": {
+      "before": {
+        "n": 128,
+        "count_accuracy": 0.171875,
+        "exact": 0.1640625,
+        "footwear_hits": 4,
+        "footwear_predictions": 4,
+        "footwear_actual": 99,
+        "precision": 1.0,
+        "recall": 0.04040404040404041
+      },
+      "after": {
+        "n": 128,
+        "count_accuracy": 0.375,
+        "exact": 0.3671875,
+        "footwear_hits": 31,
+        "footwear_predictions": 33,
+        "footwear_actual": 99,
+        "precision": 0.9393939393939394,
+        "recall": 0.31313131313131315
+      },
+      "proposals": 32
+    },
+    "0.015": {
+      "before": {
+        "n": 128,
+        "count_accuracy": 0.171875,
+        "exact": 0.1640625,
+        "footwear_hits": 4,
+        "footwear_predictions": 4,
+        "footwear_actual": 99,
+        "precision": 1.0,
+        "recall": 0.04040404040404041
+      },
+      "after": {
+        "n": 128,
+        "count_accuracy": 0.328125,
+        "exact": 0.3203125,
+        "footwear_hits": 25,
+        "footwear_predictions": 26,
+        "footwear_actual": 99,
+        "precision": 0.9615384615384616,
+        "recall": 0.25252525252525254
+      },
+      "proposals": 25
+    },
+    "0.02": {
+      "before": {
+        "n": 128,
+        "count_accuracy": 0.171875,
+        "exact": 0.1640625,
+        "footwear_hits": 4,
+        "footwear_predictions": 4,
+        "footwear_actual": 99,
+        "precision": 1.0,
+        "recall": 0.04040404040404041
+      },
+      "after": {
+        "n": 128,
+        "count_accuracy": 0.2578125,
+        "exact": 0.25,
+        "footwear_hits": 15,
+        "footwear_predictions": 15,
+        "footwear_actual": 99,
+        "precision": 1.0,
+        "recall": 0.15151515151515152
+      },
+      "proposals": 12
+    }
+  },
+  "test": {
+    "before": {
+      "n": 128,
+      "count_accuracy": 0.0859375,
+      "exact": 0.078125,
+      "footwear_hits": 7,
+      "footwear_predictions": 8,
+      "footwear_actual": 102,
+      "precision": 0.875,
+      "recall": 0.06862745098039216
+    },
+    "after": {
+      "n": 128,
+      "count_accuracy": 0.25,
+      "exact": 0.2265625,
+      "footwear_hits": 28,
+      "footwear_predictions": 30,
+      "footwear_actual": 102,
+      "precision": 0.9333333333333333,
+      "recall": 0.27450980392156865
+    },
+    "proposals": 26
+  }
+}

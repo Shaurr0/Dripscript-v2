@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DripScript · Demo wardrobe</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f7f9f6;color:#15372e;font:16px/1.45 system-ui,sans-serif}
+header,main,footer{width:min(1130px,93%);margin:auto} header,nav,.row,section,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:19px 0;border-bottom:1px solid #cdd8ce}header b{font-size:1.6rem;letter-spacing:-1px}header span{color:#41805c}
+small,footer,summary{font-size:.9rem}h1,h2,p{margin:0}h1{font-size:clamp(1.95rem,4vw,3.4rem);letter-spacing:-.05em;line-height:1.12}
+h2{font-size:1.25rem;letter-spacing:-.03em}section{padding:32px 0;flex-wrap:wrap}
+button{font:inherit;font-weight:550;cursor:pointer;background:white;color:inherit;border:1px solid #c8d4ca;border-radius:24px;padding:9px 18px}
+button:hover{border-color:#417953}button[aria-pressed=true]{background:#173c31;color:#fff;border-color:transparent}
+main{padding-bottom:24px}.grid{display:grid;grid-template-columns:1.85fr 1fr;gap:22px}
+article,aside{border-radius:22px;padding:25px}article{background:#e7ede4;display:flex;flex-direction:column}
+aside{background:#16382e;color:#f8faf4}aside small{color:#d1ddd4}
+#pieces{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:auto 0;padding:18px 0}
+figure{margin:0;text-align:center;font-weight:600;min-width:0}svg{display:block;width:100%;height:224px;filter:drop-shadow(0 7px 5px #15221626)}
+figure button{display:block;margin:13px auto 0;font-size:.9rem;padding:7px 15px;background:transparent;border-color:#95ab99}
+figure button[aria-pressed=true]{color:#173c31;background:#bcf892;border-color:#85b26a}
+#next{background:#183e30;color:white}#reset{background:none;border:0;text-decoration:underline}
+#score{font-size:3.8rem;color:#c0fa92;letter-spacing:-.06em}details{padding:9px 0}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+summary .row span:first-child:before{content:'+ ';color:#c0fa92}details[open] summary .row span:first-child:before{content:'− '}
+.track{height:5px;background:#466055;border-radius:10px;margin-top:7px;overflow:hidden}.bar{height:100%;background:#bef891}
+details p{font-size:.9rem;color:#dce7da;margin-top:9px}footer{align-items:flex-start;color:#496058;padding-bottom:24px}
+footer p{max-width:760px}footer b{white-space:nowrap}nav{flex-wrap:wrap}
+@media(max-width:860px){.grid{grid-template-columns:1fr}svg{height:180px}section{padding:20px 0}}
+@media(max-width:580px){header b{font-size:1.3rem}article,aside{padding:16px}nav{gap:5px}nav button{padding:8px 11px;font-size:.9rem}figure{font-size:.87rem}figure button{padding:6px 12px}svg{height:140px}#pieces{gap:4px}footer{display:block}h2{font-size:1.1rem}#pieces figcaption{min-height:42px;display:grid;place-items:center}}
+</style>
+<header><b>DripScript <span>✳</span></b><small>Demo wardrobe · 10 pieces</small></header>
+<main>
+<section><h1>What’s the occasion?</h1><nav aria-label="Occasion"></nav></section>
+<div class="grid"><article>
+<div class="row"><h2 id="position"></h2><button id="reset">Reset</button></div>
+<div id="pieces"></div>
+<div class="row"><small>Keep up to two pieces as you browse.</small><button id="next">Next look</button></div>
+</article>
+<aside><h2>Why this score?</h2>
+<div aria-live="polite"><b id="score"></b> / 100</div>
+<small>Open a factor to see how it contributed.</small>
+<div id="factors"></div></aside></div>
+</main>
+<footer><b>How it works</b><p>DripScript scored 32 combinations per occasion in advance using its local models and rules. The illustrations represent the sample clothes. Scores rank looks within an occasion. This demo runs in your browser without uploads or personal ratings.</p></footer>
+<script src="scores.js"></script><script src="demo.js"></script></html>

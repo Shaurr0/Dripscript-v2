@@ -1,0 +1,171 @@
+# How the scanner chooses a category
+
+A detector can outline a sneaker well and still call it a bottom. The old scanner then offered only bottoms, so the next model could choose Joggers without ever considering Sneakers. The Kaggle [segmentation model](INSTANCE-TRAINING.md) learned six groups. It never learned separate Sneaker and Loafer classes.
+
+## What happens on Auto
+
+1. YOLO locates clothing. The instance scanner combines shoe masks and suppresses overlapping duplicates. It drops a weak, sparse fragment only beside a much larger, high-confidence garment of the same kind.
+2. On a product-like photo, the optional product classifier checks the entire image. It uses two views from the local OpenCLIP encoder. The shorter side must be at least 160 pixels. Normally at least 75% of the perimeter of a 48 by 48 preview must have every RGB channel at 225 or higher. A single mask can also qualify with 60% if all four 2 by 2 corners have every channel at 245 or higher. With two masks, only a footwear match on the whole photo and on both crops can merge the cards. Three or more masks bypass this check.
+3. For the original 75% background check, a single detector score below 0.80 permits an alternative product group with a score gap of at least 0.20. The new corner check always uses the original stricter margin. A confident single product keeps the original mask when there is one. A missed product or a verified shoe pair uses the whole image and the foreground remover. The classifier abstains on Other and on small differences between its top two scores.
+4. If the product check abstains and there is one mask, the scanner compares broad categories using the same crop embeddings as the type classifier. The required cosine gap is 0.035 with an agreeing category probe and 0.055 without an accepted probe. A conflicting accepted probe blocks that switch. A separate bag prompt check needs a 0.035 lead and a weak or generic family match. Changing a one-piece prediction to a top requires agreement from the CLIP crop, the category probe and the product head on that crop. Multiple garments keep their individual detections. If neither model finds an item, the earlier splitter runs.
+5. The chosen category controls which types are considered. Open **Original predictions** to compare it with the original detection. The score differences are model-specific and do not represent probabilities.
+
+## Results and limits
+
+| Check | Comparison | Result |
+| --- | --- | --- |
+| Single-mask category on Polyvore validation products | Detector vs crop check | 63 to 98 correct out of 110 |
+| Correct category and exactly one card on a separate Polyvore test sample | Crop check and fallback vs adding the whole-product classifier | 95 to 108 correct out of 120 |
+| Exact category counts on 256 Fashionpedia outfit images | Filtered detector proposals vs both checks | 175 correct before and after |
+
+The first check uses the second deterministic block of 20 products per group. Four images had no mask and six had several. Only this check excludes them. The second check includes all 120 products, with 20 per group. It measures the selected category before subtype prediction. Three of the 108 correct groups still had an unknown subtype. A correct Footwear result can still be the wrong shoe style.
+
+| Product group | Without whole-product check | With it |
+| --- | ---: | ---: |
+| Top | 15 | 15 |
+| Bottom | 19 | 20 |
+| Outerwear | 11 | 18 |
+| One piece | 15 | 16 |
+| Footwear | 17 | 20 |
+| Bag | 18 | 19 |
+
+The whole-product check accepted 98 of 120 photos and corrected 13 mistakes with no new category errors in this sample. An earlier, less conservative version lost four correct results in a separate development block. That motivated a higher precision target. Both blocks come from the classifier evaluation pool, so this is a regression check. The outfit audit includes 27 single-mask photos and three bright backgrounds. Neither new check changed any outfit category. This audit uses the actual CPU mask filtering on resized images, which differs from the original raw detector box audit of 161/256.
+
+A lower-body stress test selected 53 of the same 256 outfits with one bottom and visible footwear. Ground-truth boxes defined the crop before scanning. The scanner returned exactly one bottom and one footwear group on 44/53. Five cropped skirts were classified as one-piece garments. They remain errors in this count. The review now flags one-piece masks that meet the upper photo boundary and offers skirt, dress and jumpsuit choices. The five affected photos triggered this warning. The other four errors included two extra garments and two missed garments.
+
+Phone photos, challenging lighting, cropped bodies, mixed piles and lookalike subtypes still need independent testing. The checks cannot restore missing pixels or repair older wardrobe entries.
+
+## Larger category audit
+
+The development sample had 30 Polyvore products per group. Eight of 15 errors involved one-piece garments. The two new checks corrected two dresses and a bag, moving the strict result from 165/180 to 168/180. The separate test below used 60 items per group from the existing test feature pool, excluding validation IDs and the previous two 20-item blocks. Both samples were drawn from existing classifier evaluation data.
+
+| Exactly one card with the listed group | Before | After |
+| --- | ---: | ---: |
+| Top | 47 | 47 |
+| Bottom | 51 | 51 |
+| Outerwear | 47 | 48 |
+| One piece | 45 | 47 |
+| Footwear | 59 | 59 |
+| Bag | 59 | 60 |
+| Total | 308/360 | 312/360 |
+
+Four corrections and zero observed regressions are a small gain. Seven outerwear and seven one-piece products still went to Tops. Another 26 photos returned multiple cards. In 22 of those the listed group was among them. A listing can show a model wearing several items, so this strict metric penalizes some useful detections. Counting the target anywhere gives 330/360 before and 334/360 after. This tests category routing and count, without scoring individual styles, colour, brand or pixel boundaries.
+
+The audit runs the desktop detector, product gate and any necessary fallback. It skips downstream attribute work when the family is already known and replays images eligible for a change, verifying that detection groups and scores match. The separate Fashionpedia check screened 902 validation photos after the first 256. Eight passed the background filter and neither new branch changed a decision. This is a narrow safeguard against changing outfit scans.
+
+```powershell
+& .\.venv\Scripts\python.exe audit_product_routing.py
+& .\.venv\Scripts\python.exe -c "import wardrobe, evaluate_product_guard as guard; guard.main(True)"
+```
+
+## Shoe types
+
+The shoe classifier reuses the whole image vector when a product is accepted as footwear. It weighs eight shoe types and abstains below a validation-selected margin of 0.2577. The existing crop suggestion is still available under **Original predictions** if they disagree. The preview can restore small dark holes enclosed by a product mask on a bright background. The RGB pixels stay unchanged.
+
+Polyvore listings mentioning exactly one supported shoe type in the title and URL supplied weak labels. The training set contains 85 photos per class, validation 17 and test 90. Listing text never enters the image classifier. It can still supply noisy labels. [Eight-class results](../shoe-type-results.json) show test macro F1 of 0.841 against 0.699 for eight CLIP prompts. The classifier got 454 of 481 above-margin choices right out of 720 test images.
+
+On an 80-image subset with the rest of the scanner running, 45 exact types became 60. The new model participated in 53 scans, and two photos still had the wrong item count. Flats and slippers were missing from the old type menu and accounted for eight of the 15 extra hits. On the six previously available types, the result changed from 45/60 to 52/60. This small check uses the same listing-derived labels.
+
+## Saving a correction
+
+On an exact RGB crop match, the review carries over non-unknown fields the account changed from its saved prediction, plus a saved brand. Recheck the fields before saving. Saving replaces the current prediction, evidence and labels together while retaining the first prediction inside the encrypted record for evaluation. A changed crop gets a different ID. No previous wardrobe entries are rewritten during installation.
+
+## Colour and preview checks
+
+The app rechecks a grey colour only for a verified footwear product with a foreground mask. Brightness percentiles help distinguish white shoes in shadow and black shoes in strong light. The review still offers the original grey suggestion if the decision changes. The displayed colour name can differ from the exact sampled shade.
+
+A separate test used the local fashion catalog shards, excluding duplicate thumbnail hashes. The rule was developed on 450 photos, then evaluated on another 450. This test uses the foreground remover directly, so it isolates colour naming from category and mask quality elsewhere in the app.
+
+| Catalog colour | Baseline | With the rule |
+| --- | ---: | ---: |
+| White | 80/150 | 105/150 |
+| Grey | 138/150 | 127/150 |
+| Black | 14/50 | 29/50 |
+| Beige | 36/50 | 36/50 |
+| Silver | 0/50 | 0/50 |
+| Total | 268/450 | 297/450 |
+
+This improved 40 decisions and lost 11 correct greys. The existing palette has no separate silver label. Metallic finishes and lighting remain limitations.
+
+## Desktop performance
+
+The optional text cache stores 20 fixed public label menus in `runs/scan-text.safetensors`. Runtime checks the CLIP file digest and looks up the exact ordered prompt list and templates. An unavailable or stale entry falls back to local text encoding. No uploads, account IDs or chat messages enter the cache. Regenerate it after updating the model, tokenizer or templates.
+
+The Windows desktop launcher prepares the existing CPU models in the background. The scanner can start an upload between loading stages. The local queue wakes on commit, retaining its timed checks for restarts and other processes. The models use memory earlier, while the app is idle. Preparation skips machines reporting under 3 GiB of available physical memory or commit headroom, external scanner mode and shared memory locks. Set `$env:DS_PRELOAD_SCANNER = "0"` in PowerShell before launching to keep lazy loading.
+
+### Immediate uploads
+
+On Windows CPU, the scanner loads only the visual weights when the local ViT-B-32 checkpoint matches the pinned SHA-256 and the base label bank is available. It keeps the 224 px preprocessing, all 12 transformer blocks, FP32 math, every image view and the existing YOLO, logo and classification steps. Missing menu entries and free-text retrieval can still incur the full OpenCLIP startup cost. Once loaded, the full model replaces the image-only cache. Other checkpoints and CUDA use OpenCLIP directly.
+
+Three paired runs on the same Windows laptop used a fresh Python process for each run, preload enabled and no delay between registration and uploading the sneaker photo. Each pair ran full OpenCLIP first. The OS file cache was not cleared. Times cover upload through queue completion, excluding server startup, registration and browser rendering.
+
+| First upload | Run 1 | Run 2 | Run 3 | Median |
+| --- | ---: | ---: | ---: | ---: |
+| Full OpenCLIP | 11.36 s | 12.22 s | 35.91 s | 12.22 s |
+| Visual tower with cached menus | 6.22 s | 8.35 s | 6.92 s | 6.92 s |
+
+The median fell 43%. Five sample images (sneakers, jeans, loafers, sweater and one outfit) produced seven identical item fingerprints across all six runs. This measures agreement on these inputs. It does not establish classification accuracy on unseen photos.
+
+Run the exact tensor check in a fresh desktop process with the local weights. Recheck it whenever upgrading OpenCLIP, PyTorch or torchvision.
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+$env:DS_CHECK_CLIP = "1"
+& $py -m unittest test_fast_clip
+Remove-Item Env:DS_CHECK_CLIP
+```
+
+### Earlier background loading measurements
+
+| First upload in a new process | Before preload | With preload only |
+| --- | ---: | ---: |
+| Browser, after preparation in the updated app | 17.2 s | 2.5 s |
+| Queue, immediately after registration | 22.24 s | 21.58 s |
+| Queue, 22 seconds after registration | Unmeasured | 2.04 s |
+
+These are individual local measurements with the same sneaker sample. The browser includes the review UI and its polling interval. The queue test polls every 100 ms. In the updated browser test, preparation completed 8.34 seconds after the welcome screen appeared. In a separate queue run it took 18.23 seconds from scanner startup. Preparation overlaps sign-in and choosing a file. An immediate upload still waits for the remaining imports and weights. A low-memory machine or larger photo may take longer.
+
+To compare identical local samples, start each command as a new process. The benchmark uses disposable local accounts and prints elapsed upload-to-result time plus a fingerprint per item covering labels, evidence, the original crop and the display image. Compare the fingerprints in order, excluding timings. Use the same photos and installed weights in each run.
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+$env:DS_FAST_SCAN = "0"
+& $py benchmark_scan_startup.py --preload runs/sample.jpg
+Remove-Item Env:DS_FAST_SCAN
+& $py benchmark_scan_startup.py --preload runs/sample.jpg
+& $py benchmark_scan_startup.py --preload --delay 25 runs/sample.jpg
+& $py -m unittest test_scan_startup test_inference
+```
+
+## Training and reproduction
+
+[Classifier results](../product-results.json) include class counts, confusion matrices and per-class scores. The training script reserves Polyvore test item IDs first, then validation, then training. It skips duplicate hashes of 32 by 32 RGB previews across sampled splits. Similar views of the same style may remain. A frozen ViT-B-32 encoder feeds a centered linear ridge classifier. The penalty maximizes validation macro F1. No private uploads or user corrections enter this training set.
+
+The product classifier used 4,900 training, 1,050 validation and 1,050 test photos across six clothing groups plus Other. Macro F1 on the seven-way test was 0.956 against 0.867 with seven text prompts. With a 99% validation accuracy target on accepted examples, the selected margin was 0.4227. On test, 910 of 924 above-margin choices were correct, including Other. The app separately rejects Other and checks the background. These numbers describe a classifier on catalog images.
+
+Use PowerShell from the project directory with the local dependencies, CLIP checkpoint, category probes, Kaggle detector and foreground model installed. Training expects `data/polyvore/` with `images.zip`, `polyvore_item_metadata.json`, `train.json`, `valid.json` and `test.json`. The outfit audit uses the [Fashionpedia](INSTANCE-TRAINING.md) validation annotations and archive.
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+& $py train_products.py
+& $py train_shoe_types.py
+& $py prepare_scan_text.py
+```
+
+The first run caches embeddings under `data/polyvore/`. Regenerate the corresponding feature cache if you change the encoder, data, labels, prompts or preprocessing. Review the candidates in `runs/`. The product comparison reads the candidate directly and the crop verifier uses the installed head. Use matching versions when comparing results. To install for the first time and check the active weights, run the commands below.
+
+```powershell
+Copy-Item runs/product-candidate.pt runs/product-family.pt
+Copy-Item runs/shoe-type-candidate.pt runs/shoe-type.pt
+& $py evaluate_scan_routing.py --follow-up
+& $py evaluate_product_scan.py
+& $py evaluate_product_guard.py
+& $py evaluate_closeups.py
+& $py evaluate_shoe_types.py
+& $py evaluate_neutrals.py
+& $py -m unittest test_auto_scan test_instances test_instance_scan test_scan_experience
+```
+
+The colour check uses the two local fashion catalog Parquet files under `data/`. Once the script saves foreground statistics, `--cached` replays the colour decisions without repeating segmentation.
+
+Restart the local backend and any separate scanner worker after installation. Set `DS_PRODUCT_SCAN=0` before startup to disable the whole-product check, or `DS_INSTANCE_SCAN=0` to use the earlier splitter. Model files and datasets stay local.

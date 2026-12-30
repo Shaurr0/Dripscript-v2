@@ -1,0 +1,145 @@
+{
+  "confidence": 0.4,
+  "validation": {
+    "images": 256,
+    "correct_count": 146,
+    "exact_categories": 121,
+    "actual_footwear": 171,
+    "predicted_footwear": 160,
+    "correct_footwear": 154,
+    "annotated_pairs": 162,
+    "pairs_with_one_shoe_card": 149
+  },
+  "holdout": {
+    "images": 256,
+    "correct_count": 131,
+    "exact_categories": 111,
+    "actual_footwear": 187,
+    "predicted_footwear": 171,
+    "correct_footwear": 169,
+    "annotated_pairs": 176,
+    "pairs_with_one_shoe_card": 164
+  },
+  "sweep": {
+    "0.1": {
+      "images": 256,
+      "correct_count": 89,
+      "exact_categories": 76,
+      "actual_footwear": 171,
+      "predicted_footwear": 179,
+      "correct_footwear": 168,
+      "annotated_pairs": 162,
+      "pairs_with_one_shoe_card": 160
+    },
+    "0.15": {
+      "images": 256,
+      "correct_count": 109,
+      "exact_categories": 88,
+      "actual_footwear": 171,
+      "predicted_footwear": 175,
+      "correct_footwear": 166,
+      "annotated_pairs": 162,
+      "pairs_with_one_shoe_card": 160
+    },
+    "0.2": {
+      "images": 256,
+      "correct_count": 128,
+      "exact_categories": 103,
+      "actual_footwear": 171,
+      "predicted_footwear": 174,
+      "correct_footwear": 166,
+      "annotated_pairs": 162,
+      "pairs_with_one_shoe_card": 160
+    },
+    "0.25": {
+      "images": 256,
+      "correct_count": 140,
+      "exact_categories": 109,
+      "actual_footwear": 171,
+      "predicted_footwear": 169,
+      "correct_footwear": 163,
+      "annotated_pairs": 162,
+      "pairs_with_one_shoe_card": 157
+    },
+    "0.3": {
+      "images": 256,
+      "correct_count": 147,
+      "exact_categories": 119,
+      "actual_footwear": 171,
+      "predicted_footwear": 164,
+      "correct_footwear": 158,
+      "annotated_pairs": 162,
+      "pairs_with_one_shoe_card": 152
+    },
+    "0.35": {
+      "images": 256,
+      "correct_count": 146,
+      "exact_categories": 120,
+      "actual_footwear": 171,
+      "predicted_footwear": 161,
+      "correct_footwear": 155,
+      "annotated_pairs": 162,
+      "pairs_with_one_shoe_card": 150
+    },
+    "0.4": {
+      "images": 256,
+      "correct_count": 146,
+      "exact_categories": 121,
+      "actual_footwear": 171,
+      "predicted_footwear": 160,
+      "correct_footwear": 154,
+      "annotated_pairs": 162,
+      "pairs_with_one_shoe_card": 149
+    },
+    "0.45": {
+      "images": 256,
+      "correct_count": 141,
+      "exact_categories": 113,
+      "actual_footwear": 171,
+      "predicted_footwear": 157,
+      "correct_footwear": 151,
+      "annotated_pairs": 162,
+      "pairs_with_one_shoe_card": 146
+    },
+    "0.5": {
+      "images": 256,
+      "correct_count": 143,
+      "exact_categories": 114,
+      "actual_footwear": 171,
+      "predicted_footwear": 153,
+      "correct_footwear": 148,
+      "annotated_pairs": 162,
+      "pairs_with_one_shoe_card": 144
+    },
+    "0.55": {
+      "images": 256,
+      "correct_count": 129,
+      "exact_categories": 106,
+      "actual_footwear": 171,
+      "predicted_footwear": 146,
+      "correct_footwear": 142,
+      "annotated_pairs": 162,
+      "pairs_with_one_shoe_card": 138
+    },
+    "0.6": {
+      "images": 256,
+      "correct_count": 112,
+      "exact_categories": 99,
+      "actual_footwear": 171,
+      "predicted_footwear": 136,
+      "correct_footwear": 133,
+      "annotated_pairs": 162,
+      "pairs_with_one_shoe_card": 130
+    }
+  },
+  "atr": {
+    "images": 128,
+    "correct_count": 74,
+    "exact_categories": 59,
+    "actual_footwear": 102,
+    "predicted_footwear": 101,
+    "correct_footwear": 91,
+    "annotated_pairs": 0,
+    "pairs_with_one_shoe_card": 0
+  }
+}

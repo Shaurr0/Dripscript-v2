@@ -1,0 +1,11 @@
+{
+  "kind": "author-written routing regression",
+  "prompts": 48,
+  "correct": 48,
+  "abstained": 0,
+  "by_method": {
+    "explicit request": 45,
+    "local phrase match": 3
+  },
+  "misses": []
+}

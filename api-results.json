@@ -1,0 +1,28 @@
+{
+  "single_seconds": {
+    "scan_including_poll": 24.13,
+    "semantic_search": 9.16,
+    "fashionclip": 7.54,
+    "caption": 7.13,
+    "stylist": 14.31
+  },
+  "warmups": 3,
+  "concurrency": 1,
+  "list_one": {
+    "n": 30,
+    "median_ms": 21.03,
+    "p95_ms": 21.84
+  },
+  "combinations": 32,
+  "rules_demo": {
+    "n": 30,
+    "median_ms": 65.56,
+    "p95_ms": 69.7
+  },
+  "caption_model": "SmolVLM",
+  "windows_commit_headroom_mib": {
+    "initial": 5326,
+    "minimum": 1840,
+    "samples": 269
+  }
+}

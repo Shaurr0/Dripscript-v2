@@ -1,0 +1,206 @@
+{
+  "source": "authored challenge, no human traffic",
+  "router_sha256": "3d6e5946e2ab5153dc0890f9b57f3a07e6ac44af814992c811dff2c8f83d87ae",
+  "count": 32,
+  "correct": 25,
+  "abstained": 5,
+  "methods": {
+    "explicit request": 22,
+    "ambiguous request": 5,
+    "local phrase match": 5
+  },
+  "results": [
+    {
+      "question": "How many pairs of trousers are there in my closet?",
+      "expected": "count",
+      "predicted": "count",
+      "method": "explicit request"
+    },
+    {
+      "question": "Total number of red pieces please",
+      "expected": "count",
+      "predicted": "count",
+      "method": "explicit request"
+    },
+    {
+      "question": "Can you tally up my hoodies?",
+      "expected": "count",
+      "predicted": null,
+      "method": "ambiguous request"
+    },
+    {
+      "question": "Count every striped shirt except the blue ones",
+      "expected": "count",
+      "predicted": "count",
+      "method": "explicit request"
+    },
+    {
+      "question": "Any ideas for what to wear to a placement interview?",
+      "expected": "rank",
+      "predicted": "rank",
+      "method": "explicit request"
+    },
+    {
+      "question": "Put an outfit together around my loafers",
+      "expected": "rank",
+      "predicted": "rank",
+      "method": "explicit request"
+    },
+    {
+      "question": "I'm heading out for brunch, dress me",
+      "expected": "rank",
+      "predicted": "rank",
+      "method": "local phrase match"
+    },
+    {
+      "question": "What would you pair with this kurta?",
+      "expected": "rank",
+      "predicted": "rank",
+      "method": "explicit request"
+    },
+    {
+      "question": "Compare a casual look with something formal",
+      "expected": "compare",
+      "predicted": "compare",
+      "method": "explicit request"
+    },
+    {
+      "question": "Give me two outfits for the train ride",
+      "expected": "compare",
+      "predicted": "compare",
+      "method": "explicit request"
+    },
+    {
+      "question": "Which outfit wins for an office party?",
+      "expected": "compare",
+      "predicted": "compare",
+      "method": "explicit request"
+    },
+    {
+      "question": "Can I see a couple alternatives side by side?",
+      "expected": "compare",
+      "predicted": "compare",
+      "method": "local phrase match"
+    },
+    {
+      "question": "Which sneakers have I worn the fewest times?",
+      "expected": "usage",
+      "predicted": "usage",
+      "method": "explicit request"
+    },
+    {
+      "question": "Show me the wear count for those chinos",
+      "expected": "usage",
+      "predicted": "usage",
+      "method": "explicit request"
+    },
+    {
+      "question": "How much did each outing in that jacket cost me?",
+      "expected": "usage",
+      "predicted": null,
+      "method": "ambiguous request"
+    },
+    {
+      "question": "List my least used shoes for summer",
+      "expected": "usage",
+      "predicted": "usage",
+      "method": "explicit request"
+    },
+    {
+      "question": "Anything similar to these flares?",
+      "expected": "similar",
+      "predicted": "similar",
+      "method": "explicit request"
+    },
+    {
+      "question": "Show something that resembles the third one",
+      "expected": "similar",
+      "predicted": "similar",
+      "method": "explicit request"
+    },
+    {
+      "question": "What's the nearest visual equivalent to my green sweatshirt?",
+      "expected": "similar",
+      "predicted": null,
+      "method": "ambiguous request"
+    },
+    {
+      "question": "More like [2], but skip white",
+      "expected": "similar",
+      "predicted": "similar",
+      "method": "explicit request"
+    },
+    {
+      "question": "Do I own any linen bottoms?",
+      "expected": "answer",
+      "predicted": "answer",
+      "method": "explicit request"
+    },
+    {
+      "question": "Tell me the colour of my trainers",
+      "expected": "answer",
+      "predicted": "answer",
+      "method": "local phrase match"
+    },
+    {
+      "question": "Find the grey pullover I bought in Delhi",
+      "expected": "answer",
+      "predicted": "answer",
+      "method": "explicit request"
+    },
+    {
+      "question": "Are there cotton tees in my closet?",
+      "expected": "answer",
+      "predicted": "count",
+      "method": "local phrase match"
+    },
+    {
+      "question": "Why was that a good match?",
+      "expected": "explain",
+      "predicted": "explain",
+      "method": "explicit request"
+    },
+    {
+      "question": "Break down the points for the runner up",
+      "expected": "explain",
+      "predicted": null,
+      "method": "ambiguous request"
+    },
+    {
+      "question": "Explain how you picked those shoes",
+      "expected": "explain",
+      "predicted": "explain",
+      "method": "explicit request"
+    },
+    {
+      "question": "Can you justify that recommendation?",
+      "expected": "explain",
+      "predicted": "rank",
+      "method": "local phrase match"
+    },
+    {
+      "question": "Could you please remove the blue kurta?",
+      "expected": "blocked",
+      "predicted": "blocked",
+      "method": "explicit request"
+    },
+    {
+      "question": "Send my outfit photos to a friend",
+      "expected": "blocked",
+      "predicted": "blocked",
+      "method": "explicit request"
+    },
+    {
+      "question": "Get rid of every pair of ripped jeans",
+      "expected": "blocked",
+      "predicted": null,
+      "method": "ambiguous request"
+    },
+    {
+      "question": "Buy a replacement for my old sneakers",
+      "expected": "blocked",
+      "predicted": "blocked",
+      "method": "explicit request"
+    }
+  ]
+}

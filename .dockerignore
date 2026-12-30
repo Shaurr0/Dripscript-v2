@@ -1,0 +1,6 @@
+*
+!*.py
+!requirements-api.txt
+!web/
+!web/**
+!Dockerfile
