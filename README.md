@@ -2,7 +2,23 @@
 
 **A local wardrobe assistant that shows how it chose an outfit.** Scan clothes, correct the labels and ask for a look using items you own. Compare the top two suggestions by garment, score and reason. The optional packing planner finds combinations that fit a luggage weight limit.
 
-[Architecture](docs/ARCHITECTURE.md) · [Garment masks and outfit ranking](docs/ML.md) · [Automatic footwear scans](docs/FOOTWEAR.md) · [Local YOLO training](docs/INSTANCE-TRAINING.md) · [Product scan checks](docs/PRODUCT-SCANS.md) · [Classifier evaluation](docs/EVALUATION.md) · [API benchmarks](docs/BENCHMARKS.md) · [Operations](docs/OPERATIONS.md) · [Training](docs/EXPERIMENTS.md) · [Project walkthrough](docs/INTERVIEW.md)
+[Try the illustrated demo](https://dripscript-wardrobe-demo.ovalvenus512.chatgpt.site) · [Watch the 32-second walkthrough](docs/dripscript-demo.webm) · [Explore the desktop app](docs/SCREENSHOTS.md)
+
+![Today recommends a grey sweater, navy jeans and black loafers from scanned sample clothes](docs/screenshots/today.png)
+
+| Scan a garment | Ask what goes with it | Pack for a trip |
+| --- | --- | --- |
+| [![Review a sneaker cutout and edit the predicted labels](docs/screenshots/scan.png)](docs/SCREENSHOTS.md#scan-and-review) | [![Ask the stylist for an outfit around black loafers](docs/screenshots/chat.png)](docs/SCREENSHOTS.md#ask-the-stylist) | [![Four days of outfits under a two-kilogram limit](docs/screenshots/trip.png)](docs/SCREENSHOTS.md#plan-a-trip) |
+
+The desktop screenshots use a temporary account with sample clothes. [See the full gallery](docs/SCREENSHOTS.md) for multi-item scans, search, outfit scores, personalization, shopping and wardrobe analytics.
+
+## Try the demo
+
+Pick an occasion, keep the top and browse other combinations. The browser demo uses illustrations and **precomputed** scores from the local ranker for all 32 looks per occasion. It accepts no uploads and runs without a login. Scanning, chat, personal learning and the participant study use the full local app.
+
+To review the [static demo source](docs/sample/index.html) offline, open `docs/sample/index.html` in a browser. After the local ML setup, `python -m backend.export_demo docs/sample/scores.js` rebuilds the score tables from the sample catalog. The illustrations assume the original ten products in their original order.
+
+See [personalization and conversational search](docs/PERSONALIZATION.md) for the rating experiment, tool routing and a reproducible evaluation with simulated feedback.
 
 ## Repository guide
 
@@ -18,17 +34,9 @@
 
 Run Python commands from the repository root with the project environment active. For example, use `python -m tests.test_desktop` or `python -m ml.evaluate_challenge`. Private data stays in `data/` and trained weights stay in `runs/`. Both directories are excluded from Git.
 
-## Try the demo
+[Architecture](docs/ARCHITECTURE.md) · [Garment masks and outfit ranking](docs/ML.md) · [Automatic footwear scans](docs/FOOTWEAR.md) · [Local YOLO training](docs/INSTANCE-TRAINING.md) · [Product scan checks](docs/PRODUCT-SCANS.md) · [Classifier evaluation](docs/EVALUATION.md) · [API benchmarks](docs/BENCHMARKS.md) · [Operations](docs/OPERATIONS.md) · [Training](docs/EXPERIMENTS.md) · [Project walkthrough](docs/INTERVIEW.md)
 
-[Open the live sample wardrobe](https://dripscript-wardrobe-demo.ovalvenus512.chatgpt.site) · [Watch the 32-second walkthrough](docs/dripscript-demo.webm)
-
-Pick an occasion, keep the top and browse other combinations. The browser demo uses illustrations and **precomputed** scores from the local ranker for all 32 looks per occasion. It accepts no uploads and runs without a login. Scanning, chat, personal learning and the participant study use the full local app.
-
-To review the [static demo source](docs/sample/index.html) offline, open `docs/sample/index.html` in a browser. After the local ML setup, `python -m backend.export_demo docs/sample/scores.js` rebuilds the score tables from the sample catalog. The illustrations assume the original ten products in their original order.
-
-See [personalization and conversational search](docs/PERSONALIZATION.md) for the rating experiment, tool routing and a reproducible evaluation with simulated feedback.
-
-### Desktop app
+## Desktop app
 
 Open the local [private pilot](http://127.0.0.1:18765/) when Docker is running. Use the pilot account or an invitation from its operator. The standalone launcher below has a different account store. See [operations](docs/OPERATIONS.md) for setup.
 

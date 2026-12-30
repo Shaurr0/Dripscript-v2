@@ -107,7 +107,14 @@ def local():
     from backend import wardrobe
     if wardrobe.storage.DSN or wardrobe.storage.REDIS or wardrobe.accounts.PILOT:
         raise RuntimeError("Use a disposable local instance")
-    with tempfile.TemporaryDirectory() as temp,patch.object(wardrobe.accounts,"HOME",Path(temp)),sync_playwright() as pw:
+    # The owner uses a separate review database. Keep it in the same
+    # temporary directory as the test accounts and encryption key.
+    with (
+        tempfile.TemporaryDirectory() as temp,
+        patch.object(wardrobe.accounts, "HOME", Path(temp)),
+        patch.object(wardrobe.feedback, "DB", Path(temp) / "reviews.sqlite3"),
+        sync_playwright() as pw,
+    ):
         server=uvicorn.Server(uvicorn.Config(wardrobe.app,host="127.0.0.1",port=18768,log_level="error"))
         thread=threading.Thread(target=server.run,daemon=True)
         thread.start()
