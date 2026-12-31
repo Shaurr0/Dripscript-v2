@@ -67,9 +67,21 @@ For your own wardrobe, scan a photo and review the crop, brand and fit before sa
 | [Polyvore Recall@3](reports/conditional-results.json), 1,984 queries | **58.87%** | One recorded bottom and nine same-category alternatives. Random ordering gives 30% in expectation. [Cosine](reports/ranking-dedup.json) reached 51.11% and the original scorer reached 54.18%. |
 | [ATR clothing mIoU](reports/parsing-robust-results.json), 1,819 images | **56.17%** | Mean of upper 61.40%, lower 62.44% and dress 44.65%. Other pixels count in the unions but the other class is excluded from the mean. |
 | [Product categories](docs/PRODUCT-SCANS.md), 1,050 catalog photos | **0.956 macro F1** | Seven categories including Other. Text prompts scored 0.867. This measures the classifier alone. |
+| [Garment types](docs/PRODUCT-SCANS.md#garment-type-classifier), 1,260 catalog photos | **0.850 macro F1** | 13 garment types plus Other. CLIP prompts scored 0.784. A separate 130-photo scanner check improved from 85 to 90 exact matches. |
 | [Shoe types](reports/shoe-type-results.json), 720 catalog photos | **0.841 macro F1** | Eight types with labels inferred from listing text. Text prompts scored 0.699. |
 | [English routing challenge](reports/challenge-results.json), 32 new prompts | **25/32** | Five abstentions and two wrong routes. Project-authored, with the router frozen. Independent user evaluation is pending. |
 | [Blind preference study](docs/PILOT.md) | Pending | The earlier personalization benchmarks used simulated feedback. |
+
+### Explore classifier results
+
+Open [the evaluation dashboard](docs/evaluation/index.html) locally to compare CLIP prompts with the trained classifiers, inspect confusion matrices and sort per-class results. The dashboard reads bundled metrics and works offline.
+
+<details>
+<summary>Preview the dashboard on GitHub</summary>
+
+![Garment type confusion matrix with sweatshirt predictions and error breakdown](docs/evaluation/preview.png)
+
+</details>
 
 Check the saved evidence with Python 3.11+ from the project root. The first command recomputes mIoU and classifier macro F1 from the confusion matrices, checks the ranking reports and replays the router. It requires no weights. The second reruns the authored challenge and rewrites its report, so use the frozen source version.
 

@@ -147,6 +147,9 @@ function review(item,draft,onType){
      more.append(el('p','The cutout changed the category from '+result.label+'.'))
    }else if(field==='Product'){
      more.append(el('p','The full photo matched '+result.label+'.'))
+   }else if(field==='Garment type'){
+     const note=result.original==='Unknown'?' (the crop was uncertain)':result.original!==result.label?' (crop suggested '+result.original+')':''
+     more.append(el('p','Garment type from the full photo \u00b7 '+result.label+note))
    }else if(field==='Footwear'){
      more.append(el('p','Shoe type from the full photo \u00b7 '+result.label+(result.original!==result.label?' (crop suggested '+result.original+')':'')))
    }else if(field==='Segmentation' && (item.evidence.Routing || item.evidence.Product)){

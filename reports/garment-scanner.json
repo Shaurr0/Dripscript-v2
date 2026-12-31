@@ -1,0 +1,122 @@
+{
+  "total": {
+    "photos": 130,
+    "used": 84,
+    "before": 85,
+    "after": 90,
+    "gained": 5,
+    "lost": 0,
+    "count_errors": 11
+  },
+  "per_class": {
+    "T-shirt": {
+      "photos": 10,
+      "used": 7,
+      "before": 8,
+      "after": 8,
+      "gained": 0,
+      "lost": 0
+    },
+    "Tank": {
+      "photos": 10,
+      "count_errors": 1,
+      "used": 7,
+      "before": 7,
+      "after": 8,
+      "gained": 1,
+      "lost": 0
+    },
+    "Sweater": {
+      "photos": 10,
+      "used": 5,
+      "before": 8,
+      "after": 8,
+      "gained": 0,
+      "lost": 0
+    },
+    "Sweatshirt": {
+      "photos": 10,
+      "used": 4,
+      "before": 3,
+      "after": 3,
+      "gained": 0,
+      "lost": 0,
+      "count_errors": 1
+    },
+    "Hoodie": {
+      "photos": 10,
+      "used": 2,
+      "before": 3,
+      "after": 3,
+      "gained": 0,
+      "lost": 0,
+      "count_errors": 2
+    },
+    "Shirt": {
+      "photos": 10,
+      "used": 6,
+      "before": 5,
+      "after": 5,
+      "gained": 0,
+      "lost": 0
+    },
+    "Jeans": {
+      "photos": 10,
+      "used": 5,
+      "before": 7,
+      "after": 7,
+      "gained": 0,
+      "lost": 0,
+      "count_errors": 2
+    },
+    "Shorts": {
+      "photos": 10,
+      "used": 10,
+      "before": 10,
+      "after": 10,
+      "gained": 0,
+      "lost": 0
+    },
+    "Skirt": {
+      "photos": 10,
+      "used": 10,
+      "before": 10,
+      "after": 10,
+      "gained": 0,
+      "lost": 0
+    },
+    "Leggings": {
+      "photos": 10,
+      "count_errors": 5,
+      "used": 4,
+      "before": 4,
+      "after": 4,
+      "gained": 0,
+      "lost": 0
+    },
+    "Jacket": {
+      "photos": 10,
+      "used": 6,
+      "before": 8,
+      "after": 8,
+      "gained": 0,
+      "lost": 0
+    },
+    "Coat": {
+      "photos": 10,
+      "used": 8,
+      "before": 7,
+      "after": 8,
+      "gained": 1,
+      "lost": 0
+    },
+    "Blazer": {
+      "photos": 10,
+      "used": 10,
+      "before": 5,
+      "after": 8,
+      "gained": 3,
+      "lost": 0
+    }
+  }
+}

@@ -58,6 +58,46 @@ The audit runs the desktop detector, product gate and any necessary fallback. It
 & .\.venv\Scripts\python.exe -c "from backend import wardrobe; from ml import evaluate_product_guard as guard; guard.main(True)"
 ```
 
+## Garment type classifier
+
+Open [the offline dashboard](evaluation/index.html) in a browser from a local checkout. Choose a dataset, switch between CLIP prompts and the trained classifier, then select a matrix row to see where its mistakes went. [Preview the dashboard](evaluation/preview.png) on GitHub.
+
+The model reuses the two whole-photo image embeddings already computed by the product check. A regularized linear classifier predicts six tops (T-shirt, tank, sweater, sweatshirt, hoodie and shirt), four bottoms (jeans, shorts, skirt and leggings), three outerwear types (jacket, coat and blazer) and Other. The frozen image encoder and YOLO weights stay unchanged.
+
+### Benchmark
+
+Polyvore category IDs and listing terms supply weak labels. For example, the shirt group includes blouses and the jeans group combines several cuts. Other includes examples such as tunics, cardigans and trousers. These labels can be noisy. Listing text never enters the image encoder. The official splits are filtered for overlapping item IDs, and duplicate 32 by 32 RGB thumbnail hashes are excluded. Each of 14 classes supplies 160 training, 30 validation and 90 test photos.
+
+The training script selects the ridge penalty by validation macro F1. It chooses the smallest tested score gap meeting 90% accuracy among accepted validation decisions, including Other. This target does not guarantee 90% on new data. Of 1,260 test photos, 1,123 cleared the margin and predicted a named type. Of those, 997 matched the listing.
+
+| Same 1,260 test images, all decisions | Accuracy | Macro F1 |
+| --- | ---: | ---: |
+| Fixed CLIP descriptions | 78.7% | 0.784 |
+| Trained classifier | 85.6% | 0.850 |
+
+Sweatshirt F1 rose from 0.58 to 0.84. Tank and blazer F1 fell slightly. The model confused 12 of 90 jackets with coats and nine with blazers. See the [full report](../reports/garment-type.json).
+
+### Scanner behavior
+
+An early 104-photo check found two gains and two regressions when the classifier could freely replace supported labels. The scanner now requires the product group to agree. It fills an unknown type or breaks a close call only when the crop already offered that alternative and the classifier margin is at least 0.30. The original crop vote remains in the review evidence. Other, missing weights, multiple separate products and specialized labels such as Henley keep the original path. Jeans cuts still use the existing fit logic.
+
+On a separate 130-photo subset, exact single-card matches rose from 85 to 90. The new head contributed to 84 results, correcting three blazers, one tank and one coat with no observed regressions. Eleven photos had the wrong number of cards. The [scanner report](../reports/garment-scanner.json) uses a small subset of the same catalog benchmark. It cannot establish accuracy on user photos.
+
+### Reproduce
+
+Start from the project root with the local [scanner assets](#training-and-reproduction) and installed product-family and instance weights. The evaluation reads the candidate first. Its sample uses ten held-out photos per named class and excludes the earlier eight per class. It compares the final type against the original prediction recorded before the new rule. Extra or missing cards count as errors.
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+& $py -m ml.train_types
+& $py -m ml.evaluate_types
+& $py -m ml.build_dashboard
+& $py -m unittest tests.test_garment_types
+Start-Process .\docs\evaluation\index.html
+```
+
+To enable the reviewed candidate, copy `runs/garment-type-candidate.pt` to `runs/garment-type.pt` and restart the app. Set `DS_GARMENT_TYPES=0` before launching to disable this classifier. Rebuild `data/polyvore/garment-type-v1.pt` when changing labels, splits, prompts or encoders. The dashboard uses aggregate reports and requires no accounts, model files or internet.
+
 ## Shoe types
 
 The shoe classifier reuses the whole image vector when a product is accepted as footwear. It weighs eight shoe types and abstains below a validation-selected margin of 0.2577. The existing crop suggestion is still available under **Original predictions** if they disagree. The preview can restore small dark holes enclosed by a product mask on a bright background. The RGB pixels stay unchanged.

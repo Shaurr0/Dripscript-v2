@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DripScript · Model evaluation</title>
+<link rel="stylesheet" href="evaluation.css">
+<script src="results.js" defer></script><script src="evaluation.js" defer></script>
+</head><body>
+<header><strong>DripScript</strong><span>MODEL EVALUATION</span><a id="source" href="../reports/garment-type.json">Source report ↗</a></header>
+<main>
+<nav aria-label="Dataset"><button data-id="garment">Garment types</button><button data-id="family">Product groups</button><button data-id="shoes">Footwear</button></nav>
+<section class="intro"><div><h1 id="title">Garment types</h1><p id="sample"></p></div>
+<div id="switch" role="group" aria-label="Prediction method"><button data-method="baseline">CLIP prompts</button><button data-method="classifier">Trained classifier</button></div></section>
+<div id="metrics" aria-live="polite"></div>
+<div class="grid"><section><div class="row"><h2>Confusion matrix</h2><label><input type="checkbox" id="percent"> Row %</label></div>
+<p>Rows show listing labels. Columns show predictions. Select a row to inspect errors.</p>
+<div class="scroll"><table id="matrix" aria-label="Actual by predicted type"></table></div>
+<div class="legend"><span>Correct</span><span>Misclassified</span><span>Blank means zero</span></div>
+</section><aside><div class="row"><h2>Class detail</h2><select aria-label="Inspect class" id="label"></select></div>
+<div id="detail" aria-live="polite"></div>
+</aside></div>
+<section id="live"></section>
+<details><summary>How to read the results</summary>
+<p>Polyvore listing categories and text supply imperfect labels. Neither model sees listing text at prediction time. The same two image views feed both methods. The baseline matches against fixed descriptions. The trained classifier uses a linear layer fit to frozen OpenCLIP features.</p>
+<p>The matrix includes every test image, even uncertain predictions. “Other” covers examples outside the named classes. Precision measures correct predictions among those assigned a label. Recall measures how often the model finds that label. F1 balances the two. Macro F1 gives every class equal weight. Changes are percentage points versus CLIP prompts.</p>
+<p>These are product-photo benchmarks. A scanner also has to find garments and choose the right category. Its results on phone photos may differ.</p></details>
+<section><div class="row"><h2>All classes</h2><label>Order by <select id="sort"><option value="f1">Lowest F1</option><option value="name">Name</option><option value="gain">Largest F1 gain</option></select></label></div>
+<div class="scroll"><table id="classes"><thead><tr><th>Label</th><th>Photos</th><th>Precision</th><th>Recall</th><th>F1</th><th>F1 vs prompts</th></tr></thead><tbody></tbody></table></div></section>
+</main></body></html>

@@ -15,9 +15,19 @@ SHOE_WEIGHTS = WEIGHTS.with_name("shoe-type.pt")
 SHOE_TYPES = ["Sneakers","Boots","Sandals","Loafers","Dress shoes","Heels","Flats","Slippers"]
 
 
+@lru_cache(1)
+def garment_head():
+    from backend.garment_types import LABELS as types
+    return _load(WEIGHTS.with_name("garment-type.pt"), types)
+
+
 @lru_cache(2)
 def load_head(shoes=False):
     path, labels = (SHOE_WEIGHTS, SHOE_TYPES) if shoes else (WEIGHTS, LABELS)
+    return _load(path, labels)
+
+
+def _load(path, labels):
     if os.getenv('DS_PRODUCT_SCAN') == '0' or os.getenv('DS_INSTANCE_SCAN') == '0' or not path.is_file():
         return None
     import torch
@@ -108,4 +118,12 @@ def verify(image, crops, state):
             head = load_head(shoes=True)
             if head is not None:
                 result["shoe"] = predict(vectors[0], head)
+        if result and os.getenv("DS_GARMENT_TYPES") != "0":
+            from backend.garment_types import GROUPS
+            allowed = GROUPS.get(result["label"])
+            head = garment_head() if allowed else None
+            if head is not None:
+                vote = predict(vectors[0], head)
+                if vote and vote["label"] in allowed:
+                    result["subtype"] = vote
     return result

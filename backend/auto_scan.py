@@ -128,7 +128,9 @@ def describe_product(image, crops, product, full):
         attach([row],image,cut,None)
     if len(crops) == 1:
         row["region"] = restore_product_detail(row["region"])
-    row["evidence"]["Product"] = {k:v for k,v in product.items() if k != "shoe"}
+    row["evidence"]["Product"] = {k:v for k,v in product.items() if k not in ("shoe", "subtype")}
+    if product.get("subtype"):
+        apply_garment_type(row, product["subtype"], part)
     if part == "Footwear":
         color = row["predicted"]["Color"]
         revised = footwear_color(row["region"], color)
@@ -138,6 +140,31 @@ def describe_product(image, crops, product, full):
     if part == "Footwear" and product.get("shoe"):
         apply_shoe_type(row, product["shoe"])
     return [row]
+
+
+def apply_garment_type(row, match, group):
+    from backend.garment_types import GROUPS
+    old = row["predicted"]["Type"]
+    label = match["label"]
+    if label not in GROUPS.get(group, ()) or label not in row["menus"]["Type"]:
+        return
+    # Keep specialized labels outside the training vocabulary, e.g. Henley.
+    if old != "Unknown" and old not in GROUPS[group]:
+        return
+    # Only break a close call when the crop already offered this alternative.
+    if old not in ("Unknown", label) and (
+            row["alternatives"].get("Type") != label or match["margin"] < .30):
+        return
+    row["evidence"]["Garment type"] = dict(match, original=old)
+    row["predicted"]["Type"] = label
+    if old not in ("Unknown", label):
+        row["alternatives"]["Type"] = old
+    elif row["alternatives"].get("Type") == label:
+        row["alternatives"].pop("Type")
+    if label in ("Skirt", "Shorts", "Leggings") and "Cut" in row["predicted"]:
+        row["predicted"]["Cut"] = "Unknown"
+        row["alternatives"].pop("Cut", None)
+        row["evidence"].pop("Cut", None)
 
 
 def apply_shoe_type(row, match):

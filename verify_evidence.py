@@ -32,6 +32,14 @@ def check_classifier(file, expected, per_class):
 
 
 def check():
+    from ml.build_dashboard import OUTPUT, bundle
+    check_classifier("garment-type.json", [.784,.850], 90)
+    scan = read("garment-scanner.json")
+    for field, count in scan["total"].items():
+        assert count == sum(r.get(field, 0) for r in scan["per_class"].values())
+    total = scan["total"]
+    assert total["after"] == total["before"] + total["gained"] - total["lost"]
+    assert OUTPUT.read_text(encoding="utf8") == bundle(), "Run python -m ml.build_dashboard"
     check_classifier("product-results.json", [.867,.956], 150)
     check_classifier("shoe-type-results.json", [.699,.841], 90)
     test=read("parsing-robust-results.json")["test"]
