@@ -107,9 +107,27 @@ def excludes(row,phrase):
     return bool(tokens) and language.matches(row,tokens,slot(row),negative=True)
 
 
+SCENERY=set("weather friend friends family girlfriend boyfriend wife husband partner parents mom mum dad kids colleagues coworkers boss client clients team".split())
+WITH=re.compile(r"\b((?:go|goes|pairs?|match|matches|works|wear)(?: well)? )?with "
+                r"((?:(?!\b(?:with|in|wear|wearing|for|to|but|must|including|style|use|using|around|preferably|please|today|tonight)\b)[^,.;?!])+)")
+
+
+def drop_scenery(text,rows):
+    """'dinner with friends' requires no garment, but 'goes with my poncho' still does."""
+    def strip(m):
+        def garment(phrase):
+            query=set(language.words(phrase))-language.NOISE
+            if (not query or language.slot_for(query) or query&language.COLORS
+                    or any(language.matches(r,query,slot(r)) for r in rows)):return True
+            return bool(m[1]) and not query&SCENERY
+        kept=[p.strip() for p in re.split(r"\band\b",m[2]) if garment(p)]
+        return (m[1] or "")+("with "+" and ".join(kept)+" " if kept else "")
+    return WITH.sub(strip,text)
+
+
 def pins_for(req,text,rows):
     pins=dict(req._pins)
-    for phrase in language.anchors(text):
+    for phrase in language.anchors(drop_scenery(text,rows)):
         query=set(language.words(phrase))-language.NOISE
         target=language.slot_for(query)
         if not query:continue

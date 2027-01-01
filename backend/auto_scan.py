@@ -106,7 +106,11 @@ def detect(image, cut, full):
     if product:
         return None, describe_product(image, crops, product, full)
     if crops:
-        return None, describe(crops, full)
+        from backend.instance_scan import clean_cutout
+        rows = describe(crops, full)
+        for row in rows:
+            row["region"] = clean_cutout(row["region"], image.size)
+        return None, rows
     if cut is None:
         cut = remove(image)
     return legacy(image, cut, full)
@@ -193,7 +197,8 @@ def describe(crops, full, *, product_part=None):
         flat = Image.new("RGB", region.size, (190,190,190))
         flat.paste(region, mask=region.getchannel("A"))
         row, = attributes(flat, product_part or part, .5, full, colors(region), region,
-                          verify_family=product_part is None and len(crops) == 1)
+                          verify_family=product_part is None and len(crops) == 1,
+                          worn=product_part is None and len(crops) > 1)
         row["region"] = region
         if (part == "One piece" and region.info.get("upper_edge") and not product_part
                 and "Routing" not in row["evidence"]):

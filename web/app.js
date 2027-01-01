@@ -147,6 +147,8 @@ function review(item,draft,onType){
      more.append(el('p','The cutout changed the category from '+result.label+'.'))
    }else if(field==='Product'){
      more.append(el('p','The full photo matched '+result.label+'.'))
+   }else if(field==='Worn type'){
+     more.append(el('p','Outfit classifier suggested '+result.label+'. Initial crop prediction was '+result.original+'.'))
    }else if(field==='Garment type'){
      const note=result.original==='Unknown'?' (the crop was uncertain)':result.original!==result.label?' (crop suggested '+result.original+')':''
      more.append(el('p','Garment type from the full photo \u00b7 '+result.label+note))

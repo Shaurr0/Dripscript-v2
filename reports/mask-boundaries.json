@@ -1,0 +1,192 @@
+{
+  "repeat": {
+    "median_cleanup_ms": 1.47,
+    "before": {
+      "photos": 120,
+      "annotated": 325,
+      "predicted": 314,
+      "exact": 80,
+      "count": 86,
+      "any": 0.80999,
+      "any_hits": 0.91706,
+      "typed": 0.78072,
+      "typed_hits": 0.8795,
+      "pixels": {
+        "top": {
+          "union": 3281215,
+          "intersection": 2714093
+        },
+        "bottom": {
+          "union": 3194139,
+          "intersection": 2213775
+        },
+        "shoe": {
+          "union": 567776,
+          "intersection": 434051
+        },
+        "outerwear": {
+          "union": 1309194,
+          "intersection": 1099444
+        },
+        "bag": {
+          "union": 255917,
+          "intersection": 164390
+        },
+        "onepiece": {
+          "union": 5313924,
+          "intersection": 4243255
+        }
+      },
+      "iou": {
+        "top": 0.827160975431357,
+        "bottom": 0.6930740960239989,
+        "shoe": 0.7644757791805219,
+        "outerwear": 0.8397869223354216,
+        "bag": 0.6423567015868427,
+        "onepiece": 0.7985163129920564
+      },
+      "miou": 0.7608951312583665
+    },
+    "after": {
+      "photos": 120,
+      "annotated": 325,
+      "predicted": 314,
+      "exact": 80,
+      "count": 86,
+      "any": 0.8186,
+      "any_hits": 0.91706,
+      "typed": 0.78938,
+      "typed_hits": 0.8795,
+      "pixels": {
+        "top": {
+          "union": 3237170,
+          "intersection": 2688600
+        },
+        "bottom": {
+          "union": 3145013,
+          "intersection": 2193315
+        },
+        "shoe": {
+          "union": 544985,
+          "intersection": 424601
+        },
+        "outerwear": {
+          "union": 1287940,
+          "intersection": 1081973
+        },
+        "bag": {
+          "union": 250574,
+          "intersection": 162026
+        },
+        "onepiece": {
+          "union": 5255174,
+          "intersection": 4218900
+        }
+      },
+      "iou": {
+        "top": 0.8305402558407498,
+        "bottom": 0.6973945735677404,
+        "shoe": 0.779105846949916,
+        "outerwear": 0.8400802832430082,
+        "bag": 0.6466193619449744,
+        "onepiece": 0.8028088128004895
+      },
+      "miou": 0.7660915223911463
+    }
+  },
+  "additional": {
+    "median_cleanup_ms": 1.32,
+    "before": {
+      "photos": 120,
+      "annotated": 327,
+      "predicted": 326,
+      "exact": 86,
+      "count": 94,
+      "any": 0.81829,
+      "any_hits": 0.9464,
+      "typed": 0.78543,
+      "typed_hits": 0.90658,
+      "pixels": {
+        "onepiece": {
+          "union": 4205753,
+          "intersection": 3392323
+        },
+        "shoe": {
+          "union": 569411,
+          "intersection": 441849
+        },
+        "top": {
+          "union": 2256911,
+          "intersection": 1765585
+        },
+        "bottom": {
+          "union": 2853426,
+          "intersection": 2511715
+        },
+        "bag": {
+          "union": 367791,
+          "intersection": 266767
+        },
+        "outerwear": {
+          "union": 2943272,
+          "intersection": 2107157
+        }
+      },
+      "iou": {
+        "onepiece": 0.8065911145994547,
+        "shoe": 0.7759755255869661,
+        "top": 0.7823015617363733,
+        "bottom": 0.8802453611903726,
+        "bag": 0.725322261828049,
+        "outerwear": 0.7159232989679513
+      },
+      "miou": 0.7810598539848611
+    },
+    "after": {
+      "photos": 120,
+      "annotated": 327,
+      "predicted": 326,
+      "exact": 86,
+      "count": 94,
+      "any": 0.82911,
+      "any_hits": 0.94334,
+      "typed": 0.79599,
+      "typed_hits": 0.90352,
+      "pixels": {
+        "onepiece": {
+          "union": 4148652,
+          "intersection": 3372385
+        },
+        "shoe": {
+          "union": 542080,
+          "intersection": 430568
+        },
+        "top": {
+          "union": 2219975,
+          "intersection": 1749452
+        },
+        "bottom": {
+          "union": 2805933,
+          "intersection": 2489188
+        },
+        "bag": {
+          "union": 357675,
+          "intersection": 262455
+        },
+        "outerwear": {
+          "union": 2910779,
+          "intersection": 2082755
+        }
+      },
+      "iou": {
+        "onepiece": 0.8128869329121845,
+        "shoe": 0.7942886658795749,
+        "top": 0.7880503158819356,
+        "bottom": 0.8871159788918694,
+        "bag": 0.7337806668064584,
+        "outerwear": 0.7155318215501761
+      },
+      "miou": 0.7886090636536999
+    }
+  }
+}

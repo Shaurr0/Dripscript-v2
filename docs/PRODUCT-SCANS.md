@@ -209,3 +209,30 @@ Copy-Item runs/shoe-type-candidate.pt runs/shoe-type.pt
 The colour check uses the two local fashion catalog Parquet files under `data/`. Once the script saves foreground statistics, `--cached` replays the colour decisions without repeating segmentation.
 
 Restart the local backend and any separate scanner worker after installation. Set `DS_PRODUCT_SCAN=0` before startup to disable the whole-product check, or `DS_INSTANCE_SCAN=0` to use the earlier splitter. Model files and datasets stay local.
+
+## Worn outfits
+
+When Auto finds multiple pieces, a small linear classifier checks uncertain type predictions against masked clothing from Fashionpedia. It reuses the two OpenCLIP views already computed for the crop. A broad prediction such as Pants can support an existing alternative such as Jeans. The classifier cannot choose a specific denim cut. A strong existing type without an alternative stays unchanged. The scan review shows the original prediction when a label changes.
+
+The classifier learned from 3,424 annotated crops from the 2,048-image training subset. A 60-photo development check exposed 23 item-count mismatches. Four photos labeled with a skirt and no dress returned a dress. Changing labels alone cannot correct those missing or combined regions.
+
+| Holdout measure | Original | With worn classifier |
+| --- | ---: | ---: |
+| Matched categories out of 325 annotated items | 224 (68.9%) | 231 (71.1%) |
+| All categories and counts correct out of 120 photos | 52 (43.3%) | 55 (45.8%) |
+
+Seven photos gained a match and none lost one. The largest gaps were 25 missing items in the broad tee category and 16 extra skirt predictions. The evaluation counts errors by photo and cannot link a particular missed item to a specific extra prediction.
+
+The [paired report](../reports/worn-outfits.json) uses 120 separate photos from the 256-image Fashionpedia detector audit split. The evaluator runs Auto once and uses the saved pre-correction type for the baseline on the same masks. It groups labels at dataset granularity, counts a pair of shoes once and requires matching counts for every category for an exact photo. It counts unsupported categories such as tights as misses. These scores do not measure mask overlap, individual shoe styles, fit or accuracy on personal phone uploads.
+
+To reproduce with the local Fashionpedia archives and scanner weights, run the following from the project root. The first command prepares the default subset if needed.
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+& $py -m ml.prepare_instances
+& $py -m ml.train_worn
+& $py -m ml.evaluate_outfits
+& $py -m ml.evaluate_outfits --holdout
+```
+
+Training writes `runs/worn-type.pt`. Restart the app and worker to load it. Set `DS_WORN_TYPES=0` before startup to disable this check. Missing weights also leave the original predictions unchanged.

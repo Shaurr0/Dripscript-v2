@@ -49,6 +49,29 @@ def model_test():
     assert "score" not in rows[0]
 
 
+def with_phrases_test():
+    """Company after "with" is scenery. Named clothes still bind."""
+    from backend import outfits
+    rows=[dict(id=key,part=part,image="",labels=dict(Type=kind,Color=color)) for key,part,kind,color in (
+        ("tee","Top","T-shirt","Black"),("shirt","Top","Shirt","White"),
+        ("jeans","Bottom","Jeans","Blue"),("chinos","Bottom","Chinos","Beige"))]
+    def suggest(prompt):
+        report=outfits.recommend(outfits.Request(prompt=prompt,ai=False),rows,{},None)
+        return report["missing"],{i for look in report["outfits"] for i in look["ids"]}
+    everything={"tee","shirt","jeans","chinos"}
+    for prompt in ("dinner with friends","date with my girlfriend","coffee with Priya and family",
+                   "something with a casual vibe","wedding with a strict dress code","what to wear with my friends","going with Priya to dinner","something to go with the weather",
+                   "dinner with friends in blue jeans"):
+        assert suggest(prompt)==([],everything),prompt
+    for prompt in ("dinner with my blue jeans","dinner with friends, with my blue jeans",
+                   "dinner with friends, must include my blue jeans","dinner with friends and my blue jeans"):
+        assert suggest(prompt)==([],everything-{"chinos"}),prompt
+    assert suggest("coffee with family, no jeans")==([],everything-{"jeans"})
+    assert suggest("dinner with my pink jeans")[0]==["Bottom"]
+    for prompt in ("what goes with my poncho","wear with my poncho","dinner with my red poncho","style my poncho"):
+        assert suggest(prompt)[0]==["specific garment"],prompt
+
+
 def run():
     alice,bob=TestClient(w.app),TestClient(w.app)
     for client in (alice,bob):
@@ -81,6 +104,8 @@ def run():
         assert "Orbit" in ask("What brand is my black tee?")["answer"]
         assert "available" in ask("Use [1] for an outfit")["answer"]
         assert "can't change" in ask("Please delete my jeans")["answer"]
+        assert ask("What should I wear to dinner with friends?")["looks"]
+        assert "specific garment" in ask("What goes with my poncho?")["answer"]
         alice.put("/api/memory",json={"avoid":"Shorts","weather":"Hot"}).raise_for_status()
         initial=ask("Compare two outfits with my black jeans for dinner, no hoodie")
         assert len(initial["looks"])==2 and initial["weather"]=="Hot"
@@ -160,6 +185,7 @@ if __name__=="__main__":
     if (w.storage.DSN or w.storage.REDIS) and os.getenv("DS_CI_DISPOSABLE")!="yes":
         raise RuntimeError("Use disposable storage")
     model_test()
+    with_phrases_test()
     with TemporaryDirectory() as directory, patch.object(accounts,"HOME",Path(directory)), \
          patch("backend.retrieval.visual",embedding),patch.object(w,"visual",embedding), \
          patch("backend.retrieval.ranked",lambda q,rows,read: [dict(r,score=.1) for r in rows]), \

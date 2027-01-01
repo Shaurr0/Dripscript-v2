@@ -1,0 +1,56 @@
+{
+  "counts": {
+    "photos": 120,
+    "annotated": 325,
+    "predicted": 314,
+    "matched_before": 224,
+    "matched_after": 231,
+    "exact_before": 52,
+    "exact_after": 55,
+    "improved": 7,
+    "worse": 0
+  },
+  "changes": {
+    "Unknown -> Long sleeve tee": 1,
+    "Polo -> Tank": 1,
+    "Unknown -> Track pants": 1,
+    "Unknown -> Tank": 2,
+    "Unknown -> Shirt": 1,
+    "Unknown -> Dress pants": 1,
+    "Unknown -> Leggings": 1
+  },
+  "missing": {
+    "Tee": 25,
+    "Bag": 9,
+    "Tights": 14,
+    "Pants": 5,
+    "Skirt": 5,
+    "Vest": 3,
+    "Dress": 8,
+    "Cardigan": 3,
+    "Shorts": 8,
+    "Shirt": 3,
+    "Jacket": 3,
+    "Shoes": 3,
+    "Coat": 4,
+    "Jumpsuit": 1
+  },
+  "extra": {
+    "Shoes": 3,
+    "Shirt": 11,
+    "Shorts": 6,
+    "Unknown": 13,
+    "Jacket": 5,
+    "Skirt": 16,
+    "Dress": 2,
+    "Kurta": 2,
+    "Pants": 10,
+    "Tee": 7,
+    "Sweater": 2,
+    "Jumpsuit": 1,
+    "Bag": 2,
+    "Coat": 2,
+    "Vest": 1
+  },
+  "training_crops": 3424
+}
