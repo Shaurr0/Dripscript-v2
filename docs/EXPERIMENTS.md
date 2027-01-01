@@ -209,8 +209,8 @@ No held-out wardrobe photo accuracy is claimed.
 
 Open Outfits and choose your wardrobe or the separate local demo. A top and
 bottom are required. Shoes are included when available. Use Require shoes
-to refuse incomplete looks. Choose weather manually or name hot or cold in
-the prompt. Exclusions are simple label filters like "no jeans, avoid red".
+to refuse incomplete looks. Choose weather manually or name hot, cold or
+a temperature such as 35 degrees in the prompt. Exclusions are simple label filters like "no jeans, avoid red".
 Check the parsed exclusions. Missing or incorrect labels can affect filtering.
 Select Why this score to see weighted contributions. Scores compare candidates
 for this request. They are neither probabilities nor a universal style scale.

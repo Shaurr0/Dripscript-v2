@@ -58,7 +58,7 @@ def chat(turn, anchor, rows, history, read, state):
     if outfits.ONE_PIECE.search(prompt):return reply(outfits.NO_DRESSES)
     if re.search(r"\b(reset|start over|forget that)\b",text):
         old,avoid,prior="",[],[]
-    if re.search(r"\b(office|work|college|dinner|formal|gym|casual|date|campus|interview)\b",prompt):
+    if outfits.find_occasion(prompt)[1] or re.search(r"\bwork\b",prompt):
         old=""
     prompt=re.sub(r"\bwork\b","office",prompt)
     context=", ".join(filter(None,[old,prompt]+["no "+x for x in dict.fromkeys(avoid+new)]))[-240:]
@@ -87,7 +87,7 @@ def chat(turn, anchor, rows, history, read, state):
         if target:return reply("I can't find another match for that swap.")
         smart=formal is not None and formal>=2
         light=outfits.attr(anchor,"Color") in {"white","cream","beige","light blue"}
-        sporty=kind in {"joggers","hoodie","sweatshirt","track pants","shorts"} or "gym" in context
+        sporty=kind in {"joggers","hoodie","sweatshirt","track pants","shorts"} or formal==0
         ideas={
             "Top": ["white shirt","navy shirt"] if smart else ["black tee" if light else "white tee","grey sweatshirt"],
             "Bottom": ["charcoal trousers","navy chinos"] if smart else

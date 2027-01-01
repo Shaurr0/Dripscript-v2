@@ -12,7 +12,7 @@ from PIL import Image
 from fastapi.testclient import TestClient
 from backend import accounts, feedback, taste, vault
 from backend import wardrobe as w
-from backend import stylist, blind, outfits
+from backend import stylist, blind, outfits, conversation
 from backend.retrieval import hybrid
 
 
@@ -81,6 +81,49 @@ def prompt_wording_test():
     for prompt in ("red dress for a party","wear my red dress","what goes with my summer dress","jumpsuit for brunch","which dresses suit me"):
         report=outfits.recommend(outfits.Request(prompt=prompt,ai=False),rows,{},None)
         assert report["message"]==outfits.NO_DRESSES and not report["outfits"],prompt
+
+
+def occasion_test():
+    """Gym, weddings and temperatures change the looks, including in follow-up questions."""
+    rows=[dict(id=kind,part=part,image="",labels=dict(Type=kind,Color=color)) for part,kind,color in (
+        ("Top","T-shirt","Black"),("Top","Shirt","White"),("Top","Hoodie","Grey"),
+        ("Bottom","Jeans","Blue"),("Bottom","Shorts","Black"),("Bottom","Dress pants","Black"),
+        ("Shoes","Sneakers","White"),("Shoes","Dress shoes","Black"))]
+    garment={r["id"]:r for r in rows}
+    def first(prompt):
+        return outfits.recommend(outfits.Request(prompt=prompt,ai=False),rows,{},None)["outfits"][0]["ids"]
+    for prompt in ("gym outfit","yoga with friends","going for a run"):
+        top,bottom,shoes=first(prompt)
+        assert top in ("T-shirt","Hoodie") and bottom=="Shorts" and shoes=="Sneakers",prompt
+    for prompt in ("wedding","dinner at a wedding","black tie event"):
+        assert first(prompt)==["Shirt","Dress pants","Dress shoes"],prompt
+    assert first("35 degrees")[:2]==["T-shirt","Shorts"]
+    assert first("5 degrees")[0]=="Hoodie" and first("5 degrees")[1]!="Shorts"
+    assert first("office, 35 degrees")==first("office")==["Shirt","Dress pants","Dress shoes"]
+    # A strong learned match for jeans must not beat the stated occasion or heat. With two bottoms it spans .12 to .88.
+    for prompt,better,worse in (("gym, 5 degrees",("T-shirt","Shorts","Sneakers"),("T-shirt","Jeans","Sneakers")),
+                                ("gym",("T-shirt","Shorts","Sneakers"),("T-shirt","Jeans","Sneakers")),
+                                ("wedding",("Shirt","Dress pants","Dress shoes"),("Shirt","Jeans","Dress shoes")),
+                                ("35 degrees",("T-shirt","Shorts","Sneakers"),("T-shirt","Jeans","Sneakers"))):
+        _,_,weather,formal=outfits.parse(outfits.Request(prompt=prompt))
+        good,bad=(outfits.evaluate([garment[k] for k in ids],prompt,weather,formal,{},{},None,{ids[:2]:score},{})["score"]
+                  for ids,score in ((better,.5 if "35" in prompt else .12),(worse,.88)))
+        assert good>bad,(prompt,good,bad)
+    def climate(prompt,weather="Auto",state=None):
+        return outfits.parse(outfits.Request(prompt=prompt,weather=weather),state)[2]
+    for expected,prompts in dict(hot=("35 degrees","35°C","beach, 35° outside","30-35 degrees","35 c","95F","95 degrees","100 fahrenheit","a cold 35 degrees"),
+                                 mild=("20 degrees","70 degrees","68°F","size 32 jeans","35 friends",""),
+                                 cold=("5 degrees","-5°C","minus 35 degrees","41 f","12.5 degrees")).items():
+        for prompt in prompts:assert climate(prompt)==expected,(prompt,expected)
+    saved=dict(profile=dict(avoid="",occasion="Auto",weather="Hot"))
+    assert climate("35 degrees","Cold")=="cold" and climate("","Auto",saved)=="hot" and climate("20 degrees","Auto",saved)=="mild"
+    turn=dict(question="q",action="rank",context="",weather="Hot",occasion="wedding",looks=[dict(ids=["T-shirt","Jeans"])])
+    def follow(question):
+        return conversation.prepare(stylist.Question(question=question),dict(turns=[turn]))[0]
+    for question,expected in (("Another one instead",("hot",3)),("What about 5 degrees?",("cold",3)),("Another one for the gym",("hot",0))):
+        assert outfits.parse(follow(question))[2:]==expected,question
+    saved_turn=conversation.snapshot(outfits.Request(prompt="dinner at a wedding"),dict(action="rank",sources=[],looks=[]))
+    assert saved_turn["occasion"]=="wedding"
 
 
 def run():
@@ -205,6 +248,7 @@ if __name__=="__main__":
         raise RuntimeError("Use disposable storage")
     model_test()
     prompt_wording_test()
+    occasion_test()
     with TemporaryDirectory() as directory, patch.object(accounts,"HOME",Path(directory)), \
          patch("backend.retrieval.visual",embedding),patch.object(w,"visual",embedding), \
          patch("backend.retrieval.ranked",lambda q,rows,read: [dict(r,score=.1) for r in rows]), \

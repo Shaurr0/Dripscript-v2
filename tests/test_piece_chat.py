@@ -46,6 +46,8 @@ def check():
             def once(question):
                 return a.post(url,json=dict(q,question=question,context="",previous=[])).json()
             assert once("anything but jeans")["items"][1]["labels"]["Type"]=="Chinos"
+            switched=a.post(url,json=dict(q,question="for a wedding",context="gym",previous=[])).json()
+            assert switched["context"]=="for a wedding" and switched["items"][1]["labels"]["Type"]=="Chinos"
             assert once("does this go with my red dress?")["answer"]==outfits.NO_DRESSES
             assert len(a.get("/api/items").json())==4
         finally:
