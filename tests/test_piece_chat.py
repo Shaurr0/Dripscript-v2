@@ -7,6 +7,7 @@ from PIL import Image
 import secrets
 import time
 from backend import wardrobe as w
+from backend import outfits
 
 
 def check():
@@ -42,6 +43,10 @@ def check():
                     assert ids[:2]==q["previous"][:2] and ids[2]!=q["previous"][2]
                 if "no jeans" in prompt:assert r["items"][1]["labels"]["Type"]=="Chinos"
                 q.update(context=r["context"],previous=ids)
+            def once(question):
+                return a.post(url,json=dict(q,question=question,context="",previous=[])).json()
+            assert once("anything but jeans")["items"][1]["labels"]["Type"]=="Chinos"
+            assert once("does this go with my red dress?")["answer"]==outfits.NO_DRESSES
             assert len(a.get("/api/items").json())==4
         finally:
             w.draft_pools.pop(owner,None)

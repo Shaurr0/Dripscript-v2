@@ -53,8 +53,9 @@ def chat(turn, anchor, rows, history, read, state):
     # The selected piece is already bound. Avoid treating 'with this' as a search phrase.
     clean=re.sub(r"\bwith (?:this|that|it|these|those|them)\b(?: (?:shirt|top|piece|jacket|jeans|shoes|pants))?", " ",text)
     clean=re.sub(r"\b(?:what|which) (?:goes|pairs|matches|works)(?: well)?\b"," ",clean)
-    old,avoid=language.split_query(turn.context)
-    prompt,new=language.split_query(clean)
+    old,avoid=outfits.split_query(turn.context)
+    prompt,new=outfits.split_query(clean)
+    if outfits.ONE_PIECE.search(prompt):return reply(outfits.NO_DRESSES)
     if re.search(r"\b(reset|start over|forget that)\b",text):
         old,avoid,prior="",[],[]
     if re.search(r"\b(office|work|college|dinner|formal|gym|casual|date|campus|interview)\b",prompt):

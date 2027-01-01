@@ -261,8 +261,7 @@ def search(q:str, part:str="", archived:bool=False):
     if not q or len(q)>300:
         raise HTTPException(422,"Enter 1 to 300 characters.")
     with inference.slot():
-        from backend import language
-        text,negative=language.split_query(q)
+        text,negative=styling.split_query(q)
         rows=[row for row in items("",part,archived) if not any(styling.excludes(row,p) for p in negative)]
         result,_=hybrid(text,rows,lambda query,items:ranked(query,items,read_photo))
         return result
@@ -509,7 +508,7 @@ def rank_outfits(request,state,trial=False):
                 return result
             report,scores=result
             if report["missing"]:
-                return dict(message="Missing eligible garments for this request.")
+                return dict(message=report["message"] or "Missing eligible garments for this request.")
             with database() as db:
                 current=preferences.read(db,request.demo)
                 if (blind.load(db,request.demo)[0]!=before or

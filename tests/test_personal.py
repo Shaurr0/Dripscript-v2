@@ -12,7 +12,7 @@ from PIL import Image
 from fastapi.testclient import TestClient
 from backend import accounts, feedback, taste, vault
 from backend import wardrobe as w
-from backend import stylist, blind
+from backend import stylist, blind, outfits
 from backend.retrieval import hybrid
 
 
@@ -49,9 +49,8 @@ def model_test():
     assert "score" not in rows[0]
 
 
-def with_phrases_test():
-    """Company after "with" is scenery. Named clothes still bind."""
-    from backend import outfits
+def prompt_wording_test():
+    """Company after "with" is scenery. Named clothes still bind. Other ways to say no still exclude."""
     rows=[dict(id=key,part=part,image="",labels=dict(Type=kind,Color=color)) for key,part,kind,color in (
         ("tee","Top","T-shirt","Black"),("shirt","Top","Shirt","White"),
         ("jeans","Bottom","Jeans","Blue"),("chinos","Bottom","Chinos","Beige"))]
@@ -60,7 +59,7 @@ def with_phrases_test():
         return report["missing"],{i for look in report["outfits"] for i in look["ids"]}
     everything={"tee","shirt","jeans","chinos"}
     for prompt in ("dinner with friends","date with my girlfriend","coffee with Priya and family",
-                   "something with a casual vibe","wedding with a strict dress code","what to wear with my friends","going with Priya to dinner","something to go with the weather",
+                   "something with a casual vibe","wedding with a strict dress code","something with colours that suit me","what to wear with my friends","going with Priya to dinner","something to go with the weather",
                    "dinner with friends in blue jeans"):
         assert suggest(prompt)==([],everything),prompt
     for prompt in ("dinner with my blue jeans","dinner with friends, with my blue jeans",
@@ -68,8 +67,20 @@ def with_phrases_test():
         assert suggest(prompt)==([],everything-{"chinos"}),prompt
     assert suggest("coffee with family, no jeans")==([],everything-{"jeans"})
     assert suggest("dinner with my pink jeans")[0]==["Bottom"]
-    for prompt in ("what goes with my poncho","wear with my poncho","dinner with my red poncho","style my poncho"):
+    for prompt in ("what goes with my poncho","wear with my poncho","dinner with my red poncho","style my poncho",
+                   "dinner with my poncho","dinner with friends and my scarves"):
         assert suggest(prompt)[0]==["specific garment"],prompt
+    for prompt,banned in (("anything but jeans","jeans"),("Everything other than my blue jeans","jeans"),("nothing black","tee"),
+                          ("dinner, anything but the white shirt","shirt"),("goes with anything but jeans","jeans")):
+        assert suggest(prompt)==([],everything-{banned}),prompt
+    for prompt in ("something that goes with everything","pairs well with anything","I have nothing to wear","nothing but black",
+                   "anything but make it casual","how should I dress for dinner","dress for a wedding","for dinner dress me smart","black dress shoes",
+                   "no dress","anything but a dress"):
+        assert suggest(prompt)==([],everything),prompt
+    assert outfits.parse(outfits.Request(prompt="nothing to wear to the office"))[3]==3
+    for prompt in ("red dress for a party","wear my red dress","what goes with my summer dress","jumpsuit for brunch","which dresses suit me"):
+        report=outfits.recommend(outfits.Request(prompt=prompt,ai=False),rows,{},None)
+        assert report["message"]==outfits.NO_DRESSES and not report["outfits"],prompt
 
 
 def run():
@@ -106,6 +117,14 @@ def run():
         assert "can't change" in ask("Please delete my jeans")["answer"]
         assert ask("What should I wear to dinner with friends?")["looks"]
         assert "specific garment" in ask("What goes with my poncho?")["answer"]
+        for question in ("Can I wear my red dress to a party?","What goes with my red dress?"):
+            assert ask(question)["answer"]==outfits.NO_DRESSES
+        assert ask("Do I own a red dress?")["answer"]!=outfits.NO_DRESSES
+        picky=ask("What should I wear, anything but jeans?")
+        assert picky["looks"] and picky["excluded"]==["jeans"]
+        assert all(s["labels"]["Type"]!="Jeans" for s in picky["sources"])
+        found=alice.get("/api/search",params={"q":"anything but jeans"}).json()
+        assert len(found)==10 and all(r["labels"]["Type"]!="Jeans" for r in found)
         alice.put("/api/memory",json={"avoid":"Shorts","weather":"Hot"}).raise_for_status()
         initial=ask("Compare two outfits with my black jeans for dinner, no hoodie")
         assert len(initial["looks"])==2 and initial["weather"]=="Hot"
@@ -185,7 +204,7 @@ if __name__=="__main__":
     if (w.storage.DSN or w.storage.REDIS) and os.getenv("DS_CI_DISPOSABLE")!="yes":
         raise RuntimeError("Use disposable storage")
     model_test()
-    with_phrases_test()
+    prompt_wording_test()
     with TemporaryDirectory() as directory, patch.object(accounts,"HOME",Path(directory)), \
          patch("backend.retrieval.visual",embedding),patch.object(w,"visual",embedding), \
          patch("backend.retrieval.ranked",lambda q,rows,read: [dict(r,score=.1) for r in rows]), \

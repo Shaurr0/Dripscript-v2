@@ -1,7 +1,7 @@
 """Resolve a question against this collection's previous turn, never raw client IDs."""
 import re
 from backend import language
-from backend.outfits import Request, parse, slot, pins_for
+from backend.outfits import NO_DRESSES, ONE_PIECE, Request, parse, slot, split_query, pins_for
 
 SLOTS=("Top","Bottom","Shoes")
 OCCASION=r"\b(?:formal|presentation|office|interview|business|date|smart casual|semi-formal|dinner|college|campus|class|gym|casual)\b"
@@ -16,7 +16,7 @@ def prepare(req,state):
     follow=bool(refs or action=="explain" or re.search(
         r"\b(another|instead|same|that|those|it|them|again|more like|what about|how about|swap|keep|change the|first look|second look|warmer|cooler)\b",q))
     if not follow:prior=None
-    prompt,neg=language.split_query(re.sub(r"\[\d+\]","",q))
+    prompt,neg=split_query(re.sub(r"\[\d+\]","",q))
     weather=req.weather
     if "warmer" in q:weather="Cold"
     elif "cooler" in q:weather="Hot"
@@ -99,6 +99,7 @@ def constraints(brief,prior,refs,allowed,action,question):
         brief._pins[kind]={row["id"]}
     # Resolve a new explicit anchor before carrying forward older constraints.
     text=parse(brief)[0]
+    if ONE_PIECE.search(text):return [],NO_DRESSES
     for phrase in language.anchors(text):
         kind=language.slot_for(language.words(phrase))
         if kind and kind not in kept and not cited:brief._pins.pop(kind,None)

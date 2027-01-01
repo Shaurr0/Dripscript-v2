@@ -83,8 +83,17 @@ def attr(r,key):
     return "" if value=="unknown" else value
 
 
+# verify_evidence.py pins language.py, so other ways to say "no" are translated here.
+EXCEPT=re.compile(r"\b(?:any|every)thing (?:but|other than|apart from|besides) (?!(?:i|it|we|no|not|with|without|make|keep)\b)"
+                  r"|\bnothing (?:too |in |with )?(?=(?:"+"|".join(sorted(language.COLORS|language.ATTRS|set(language.TYPE_SLOT)|set(language.SLOT)))+r")\b)")
+
+
+def split_query(text):
+    return language.split_query(EXCEPT.sub("no ",language.normalize(text)))
+
+
 def parse(req,state=None):
-    text,excluded=language.split_query(req.prompt)
+    text,excluded=split_query(req.prompt)
     excluded.extend(req._excluded)
     weather=req.weather.lower()
     if weather=="auto":
@@ -107,7 +116,16 @@ def excludes(row,phrase):
     return bool(tokens) and language.matches(row,tokens,slot(row),negative=True)
 
 
-SCENERY=set("weather friend friends family girlfriend boyfriend wife husband partner parents mom mum dad kids colleagues coworkers boss client clients team".split())
+NO_DRESSES="Dresses and jumpsuits aren't supported in outfits yet. I can build looks from tops, bottoms and shoes."
+# The garment, not "how should I dress", "dress code" or "dress shoes".
+ONE_PIECE=re.compile(r"(?<![\w'-])(?:gowns?|jumpsuits?|rompers?|sundress(?:es)?|dresses|"
+                     r"(?!(?:i|to|we|me|us|you|should|could|can|would|must|help|and|please|how|let's|don't|i'd|i'll|we'll|never|always|also|just)\b)"
+                     r"[\w'-]+ dress(?! (?:code|shoes?|pants|trousers|shirts?|up|down|party|me|well|smart|smartly|casually|formally|warmly)\b))\b")
+SCENERY=set("everything anything things weather friend friends family girlfriend boyfriend wife husband partner parents mom mum dad kids colleagues coworkers boss client clients team".split())
+# Clothes without an outfit slot. shortcut: fixed list, extend it when a real garment is ignored.
+UNSLOTTED=re.compile(r"\b(?:ponchos?|scar(?:f|ves)|shawls?|stoles?|dupattas?|kimonos?|sar(?:ee|i)s?|lehengas?|sherwanis?|salwars?|dhotis?|"
+                     r"dungarees|overalls|tracksuits?|suits?(?! (?:me|my|us|the|a)\b)|tuxedos?|waistcoats?|vests?|"
+                     r"blouses?|tunics?|camisoles?|hats?|caps?|beanies?|belts?|ties?|gloves?|socks?|backpacks?|handbags?|bags?)\b")
 WITH=re.compile(r"\b((?:go|goes|pairs?|match|matches|works|wear)(?: well)? )?with "
                 r"((?:(?!\b(?:with|in|wear|wearing|for|to|but|must|including|style|use|using|around|preferably|please|today|tonight)\b)[^,.;?!])+)")
 
@@ -117,7 +135,7 @@ def drop_scenery(text,rows):
     def strip(m):
         def garment(phrase):
             query=set(language.words(phrase))-language.NOISE
-            if (not query or language.slot_for(query) or query&language.COLORS
+            if (not query or language.slot_for(query) or query&language.COLORS or UNSLOTTED.search(phrase)
                     or any(language.matches(r,query,slot(r)) for r in rows)):return True
             return bool(m[1]) and not query&SCENERY
         kept=[p.strip() for p in re.split(r"\band\b",m[2]) if garment(p)]
@@ -256,8 +274,10 @@ def recommend(req,rows,history,read,refs=None,state=None,trial=False):
                and not any(excludes(r,p) for p in excluded)]
             for s in ("Top","Bottom","Shoes")}
     missing=[s for s in groups if not groups[s] and (s!="Shoes" or req.shoes or s in pins)]
-    if unresolved:missing.append("specific garment")
-    result=dict(missing=missing,excluded=excluded,weather=weather,ratings=len(original_history),outfits=[],
+    dress=ONE_PIECE.search(text)
+    if dress:missing=["dress"]
+    elif unresolved:missing.append("specific garment")
+    result=dict(missing=missing,message=NO_DRESSES if dress else "",excluded=excluded,weather=weather,ratings=len(original_history),outfits=[],
                 taste=dict(**taste.stats(original_history),groups=[],enabled=req.personalize,
                            favor_recent=req.favor_recent),unrated=0,
                 learned=False,ai=False,considered=0)
