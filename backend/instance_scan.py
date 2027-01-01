@@ -36,10 +36,14 @@ def pieces(result):
     """One wearer per image. Combine shoe masks, keeping layers separate."""
     if result.masks is None:
         return []
+    return combine((result.names[int(k)], score, mask) for k, score, mask in zip(
+        result.boxes.cls.tolist(), result.boxes.conf.tolist(), result.masks.data.cpu().numpy()))
+
+
+def combine(detections):
     items=[]
     shoe=None
-    for k,score,mask in zip(result.boxes.cls.tolist(),result.boxes.conf.tolist(),result.masks.data.cpu().numpy()):
-        name=result.names[int(k)]
+    for name,score,mask in detections:
         if name=="shoe" and shoe is not None:
             shoe["mask"] |= mask.astype(bool)
             shoe["detections"]+=1
@@ -51,10 +55,10 @@ def pieces(result):
     return items
 
 
-def crops(image, result):
+def select_masks(items):
     """Drop duplicate masks, retaining distinct garments of the same type."""
     kept = []
-    for item in sorted(pieces(result), key=lambda x: -x["score"]):
+    for item in sorted(items, key=lambda x: -x["score"]):
         mask = item["mask"]
         area = int(mask.sum())
         if area < 16:
@@ -66,7 +70,15 @@ def crops(image, result):
         kept.append(item)
         if len(kept) == 10:  # draft limit per user
             break
-    for item in sorted(kept, key=lambda x: list(PARTS).index(x["name"])):
+    return sorted(kept, key=lambda x: list(PARTS).index(x["name"]))
+
+
+def crops(image, result):
+    yield from render(image, select_masks(pieces(result)))
+
+
+def render(image, items):
+    for item in items:
         alpha = Image.fromarray(item["mask"].astype(np.uint8)*255)
         box = alpha.getbbox()
         region = image.crop(box).convert("RGBA")
@@ -105,7 +117,6 @@ def propose(image, *, filter_layers=True):
     try:
         net = load_detector()
         try:
-            # Match the Kaggle resolution and validation-selected confidence.
             result = net.predict(image, device="cpu", imgsz=640, conf=.30, max_det=20,
                                  retina_masks=True, rect=False, verbose=False)[0]
             regions = list(crops(image, result))
@@ -116,3 +127,26 @@ def propose(image, *, filter_layers=True):
     except Exception as exc:
         LOG.warning("Instance detector unavailable (%s), using legacy scanner", type(exc).__name__)
         return []
+
+
+def refine_alpha(alpha):
+    """Remove a narrow fringe without discarding thin or disconnected details."""
+    import cv2
+    binary = np.array(alpha)
+    kernel = cv2.getStructuringElement(cv2.MORPH_CROSS, (3, 3))
+    inner = cv2.erode(binary, kernel, borderType=cv2.BORDER_CONSTANT, borderValue=0)
+    # Keep details too thin to contain an interior pixel, e.g. bag straps.
+    opened = cv2.dilate(inner, kernel)
+    inner[opened == 0] = binary[opened == 0]
+    if cv2.countNonZero(inner) < .85 * cv2.countNonZero(binary):
+        return alpha
+    return Image.fromarray(inner)
+
+
+def clean_cutout(region, source_size):
+    """Display only, after category, colour and fit decisions."""
+    if max(source_size) < 640 or region.mode != "RGBA" or min(region.size) < 16:
+        return region
+    output = region.copy()
+    output.putalpha(refine_alpha(region.getchannel("A")))
+    return output

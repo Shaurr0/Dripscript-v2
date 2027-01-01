@@ -35,7 +35,7 @@ def field_choices(noun, field):
 
 
 @torch.inference_mode()
-def attributes(photo, mode, waist, full, palette, cutout=None, *, verify_family=False):
+def attributes(photo, mode, waist, full, palette, cutout=None, *, verify_family=False, worn=False):
     width, height = photo.size
     y = round(height*waist)
     if mode == "Outfit":
@@ -135,6 +135,9 @@ def attributes(photo, mode, waist, full, palette, cutout=None, *, verify_family=
                     alternatives[key]=old
 
         predict("Type", choices)
+        if worn and not short:
+            from backend.worn import refine
+            refine(original, mode, values, choices, alternatives, evidence)
         if footwear:
             from backend.product_scan import SHOE_TYPES
             menus["Type"] = [*SHOE_TYPES, "Shoes"]

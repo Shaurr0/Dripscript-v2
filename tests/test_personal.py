@@ -12,7 +12,7 @@ from PIL import Image
 from fastapi.testclient import TestClient
 from backend import accounts, feedback, taste, vault
 from backend import wardrobe as w
-from backend import stylist, blind
+from backend import stylist, blind, outfits, conversation
 from backend.retrieval import hybrid
 
 
@@ -49,6 +49,83 @@ def model_test():
     assert "score" not in rows[0]
 
 
+def prompt_wording_test():
+    """Company after "with" is scenery. Named clothes still bind. Other ways to say no still exclude."""
+    rows=[dict(id=key,part=part,image="",labels=dict(Type=kind,Color=color)) for key,part,kind,color in (
+        ("tee","Top","T-shirt","Black"),("shirt","Top","Shirt","White"),
+        ("jeans","Bottom","Jeans","Blue"),("chinos","Bottom","Chinos","Beige"))]
+    def suggest(prompt):
+        report=outfits.recommend(outfits.Request(prompt=prompt,ai=False),rows,{},None)
+        return report["missing"],{i for look in report["outfits"] for i in look["ids"]}
+    everything={"tee","shirt","jeans","chinos"}
+    for prompt in ("dinner with friends","date with my girlfriend","coffee with Priya and family",
+                   "something with a casual vibe","wedding with a strict dress code","something with colours that suit me","what to wear with my friends","going with Priya to dinner","something to go with the weather",
+                   "dinner with friends in blue jeans"):
+        assert suggest(prompt)==([],everything),prompt
+    for prompt in ("dinner with my blue jeans","dinner with friends, with my blue jeans",
+                   "dinner with friends, must include my blue jeans","dinner with friends and my blue jeans"):
+        assert suggest(prompt)==([],everything-{"chinos"}),prompt
+    assert suggest("coffee with family, no jeans")==([],everything-{"jeans"})
+    assert suggest("dinner with my pink jeans")[0]==["Bottom"]
+    for prompt in ("what goes with my poncho","wear with my poncho","dinner with my red poncho","style my poncho",
+                   "dinner with my poncho","dinner with friends and my scarves"):
+        assert suggest(prompt)[0]==["specific garment"],prompt
+    for prompt,banned in (("anything but jeans","jeans"),("Everything other than my blue jeans","jeans"),("nothing black","tee"),
+                          ("dinner, anything but the white shirt","shirt"),("goes with anything but jeans","jeans")):
+        assert suggest(prompt)==([],everything-{banned}),prompt
+    for prompt in ("something that goes with everything","pairs well with anything","I have nothing to wear","nothing but black",
+                   "anything but make it casual","how should I dress for dinner","dress for a wedding","for dinner dress me smart","black dress shoes",
+                   "no dress","anything but a dress"):
+        assert suggest(prompt)==([],everything),prompt
+    assert outfits.parse(outfits.Request(prompt="nothing to wear to the office"))[3]==3
+    for prompt in ("red dress for a party","wear my red dress","what goes with my summer dress","jumpsuit for brunch","which dresses suit me"):
+        report=outfits.recommend(outfits.Request(prompt=prompt,ai=False),rows,{},None)
+        assert report["message"]==outfits.NO_DRESSES and not report["outfits"],prompt
+
+
+def occasion_test():
+    """Gym, weddings and temperatures change the looks, including in follow-up questions."""
+    rows=[dict(id=kind,part=part,image="",labels=dict(Type=kind,Color=color)) for part,kind,color in (
+        ("Top","T-shirt","Black"),("Top","Shirt","White"),("Top","Hoodie","Grey"),
+        ("Bottom","Jeans","Blue"),("Bottom","Shorts","Black"),("Bottom","Dress pants","Black"),
+        ("Shoes","Sneakers","White"),("Shoes","Dress shoes","Black"))]
+    garment={r["id"]:r for r in rows}
+    def first(prompt):
+        return outfits.recommend(outfits.Request(prompt=prompt,ai=False),rows,{},None)["outfits"][0]["ids"]
+    for prompt in ("gym outfit","yoga with friends","going for a run"):
+        top,bottom,shoes=first(prompt)
+        assert top in ("T-shirt","Hoodie") and bottom=="Shorts" and shoes=="Sneakers",prompt
+    for prompt in ("wedding","dinner at a wedding","black tie event"):
+        assert first(prompt)==["Shirt","Dress pants","Dress shoes"],prompt
+    assert first("35 degrees")[:2]==["T-shirt","Shorts"]
+    assert first("5 degrees")[0]=="Hoodie" and first("5 degrees")[1]!="Shorts"
+    assert first("office, 35 degrees")==first("office")==["Shirt","Dress pants","Dress shoes"]
+    # A strong learned match for jeans must not beat the stated occasion or heat. With two bottoms it spans .12 to .88.
+    for prompt,better,worse in (("gym, 5 degrees",("T-shirt","Shorts","Sneakers"),("T-shirt","Jeans","Sneakers")),
+                                ("gym",("T-shirt","Shorts","Sneakers"),("T-shirt","Jeans","Sneakers")),
+                                ("wedding",("Shirt","Dress pants","Dress shoes"),("Shirt","Jeans","Dress shoes")),
+                                ("35 degrees",("T-shirt","Shorts","Sneakers"),("T-shirt","Jeans","Sneakers"))):
+        _,_,weather,formal=outfits.parse(outfits.Request(prompt=prompt))
+        good,bad=(outfits.evaluate([garment[k] for k in ids],prompt,weather,formal,{},{},None,{ids[:2]:score},{})["score"]
+                  for ids,score in ((better,.5 if "35" in prompt else .12),(worse,.88)))
+        assert good>bad,(prompt,good,bad)
+    def climate(prompt,weather="Auto",state=None):
+        return outfits.parse(outfits.Request(prompt=prompt,weather=weather),state)[2]
+    for expected,prompts in dict(hot=("35 degrees","35°C","beach, 35° outside","30-35 degrees","35 c","95F","95 degrees","100 fahrenheit","a cold 35 degrees"),
+                                 mild=("20 degrees","70 degrees","68°F","size 32 jeans","35 friends",""),
+                                 cold=("5 degrees","-5°C","minus 35 degrees","41 f","12.5 degrees")).items():
+        for prompt in prompts:assert climate(prompt)==expected,(prompt,expected)
+    saved=dict(profile=dict(avoid="",occasion="Auto",weather="Hot"))
+    assert climate("35 degrees","Cold")=="cold" and climate("","Auto",saved)=="hot" and climate("20 degrees","Auto",saved)=="mild"
+    turn=dict(question="q",action="rank",context="",weather="Hot",occasion="wedding",looks=[dict(ids=["T-shirt","Jeans"])])
+    def follow(question):
+        return conversation.prepare(stylist.Question(question=question),dict(turns=[turn]))[0]
+    for question,expected in (("Another one instead",("hot",3)),("What about 5 degrees?",("cold",3)),("Another one for the gym",("hot",0))):
+        assert outfits.parse(follow(question))[2:]==expected,question
+    saved_turn=conversation.snapshot(outfits.Request(prompt="dinner at a wedding"),dict(action="rank",sources=[],looks=[]))
+    assert saved_turn["occasion"]=="wedding"
+
+
 def run():
     alice,bob=TestClient(w.app),TestClient(w.app)
     for client in (alice,bob):
@@ -81,6 +158,16 @@ def run():
         assert "Orbit" in ask("What brand is my black tee?")["answer"]
         assert "available" in ask("Use [1] for an outfit")["answer"]
         assert "can't change" in ask("Please delete my jeans")["answer"]
+        assert ask("What should I wear to dinner with friends?")["looks"]
+        assert "specific garment" in ask("What goes with my poncho?")["answer"]
+        for question in ("Can I wear my red dress to a party?","What goes with my red dress?"):
+            assert ask(question)["answer"]==outfits.NO_DRESSES
+        assert ask("Do I own a red dress?")["answer"]!=outfits.NO_DRESSES
+        picky=ask("What should I wear, anything but jeans?")
+        assert picky["looks"] and picky["excluded"]==["jeans"]
+        assert all(s["labels"]["Type"]!="Jeans" for s in picky["sources"])
+        found=alice.get("/api/search",params={"q":"anything but jeans"}).json()
+        assert len(found)==10 and all(r["labels"]["Type"]!="Jeans" for r in found)
         alice.put("/api/memory",json={"avoid":"Shorts","weather":"Hot"}).raise_for_status()
         initial=ask("Compare two outfits with my black jeans for dinner, no hoodie")
         assert len(initial["looks"])==2 and initial["weather"]=="Hot"
@@ -160,6 +247,8 @@ if __name__=="__main__":
     if (w.storage.DSN or w.storage.REDIS) and os.getenv("DS_CI_DISPOSABLE")!="yes":
         raise RuntimeError("Use disposable storage")
     model_test()
+    prompt_wording_test()
+    occasion_test()
     with TemporaryDirectory() as directory, patch.object(accounts,"HOME",Path(directory)), \
          patch("backend.retrieval.visual",embedding),patch.object(w,"visual",embedding), \
          patch("backend.retrieval.ranked",lambda q,rows,read: [dict(r,score=.1) for r in rows]), \

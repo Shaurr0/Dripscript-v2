@@ -128,8 +128,8 @@ async function generate(rotate=false){
    if(rotate===true)loadMemory(false)
    const filters=r.excluded.length?' Excluding '+r.excluded.join(', ')+'.':''
    if(r.missing.length){
-     $('summary').textContent='Missing an eligible item in '+r.missing.join(', ')+'. Add clothes or adjust exclusions.'+filters
-     if(!demo){
+     $('summary').textContent=(r.message||'Missing an eligible item in '+r.missing.join(', ')+'. Add clothes or adjust exclusions.')+filters
+     if(!demo && !r.message){
        const btn=el('button','Try demo wardrobe')
        btn.onclick=()=>{$('source').value='demo';$('source').dispatchEvent(new Event('change'))}
        $('ideas').append(btn)

@@ -1,0 +1,140 @@
+{
+  "before": {
+    "photos": 240,
+    "annotated": 652,
+    "predicted": 640,
+    "exact": 166,
+    "count": 180,
+    "any": 0.82393,
+    "any_hits": 0.93034,
+    "typed": 0.79274,
+    "typed_hits": 0.89164,
+    "missed_top": 18,
+    "extra_top": 10,
+    "missed_outerwear": 7,
+    "extra_outerwear": 6,
+    "missed_bottom": 9,
+    "extra_bottom": 16,
+    "missed_onepiece": 10,
+    "extra_onepiece": 9,
+    "missed_shoe": 6,
+    "extra_shoe": 4,
+    "missed_bag": 12,
+    "extra_bag": 5,
+    "pixels": {
+      "top": {
+        "union": 5457215,
+        "intersection": 4438078
+      },
+      "bottom": {
+        "union": 5950824,
+        "intersection": 4681293
+      },
+      "shoe": {
+        "union": 1086993,
+        "intersection": 855186
+      },
+      "outerwear": {
+        "union": 4198704,
+        "intersection": 3166329
+      },
+      "bag": {
+        "union": 608251,
+        "intersection": 424444
+      },
+      "onepiece": {
+        "union": 9403951,
+        "intersection": 7591235
+      }
+    },
+    "iou": {
+      "top": 0.8132496154173878,
+      "bottom": 0.786662989864933,
+      "shoe": 0.7867447168473026,
+      "outerwear": 0.7541205572005076,
+      "bag": 0.6978106077918491,
+      "onepiece": 0.8072388935246473
+    },
+    "miou": 0.7743045634411047
+  },
+  "after": {
+    "photos": 240,
+    "annotated": 652,
+    "predicted": 642,
+    "exact": 171,
+    "count": 187,
+    "any": 0.81893,
+    "any_hits": 0.92581,
+    "typed": 0.78788,
+    "typed_hits": 0.88563,
+    "missed_top": 20,
+    "extra_top": 10,
+    "missed_outerwear": 7,
+    "extra_outerwear": 6,
+    "missed_bottom": 10,
+    "extra_bottom": 13,
+    "missed_onepiece": 8,
+    "extra_onepiece": 12,
+    "missed_shoe": 7,
+    "extra_shoe": 4,
+    "missed_bag": 9,
+    "extra_bag": 6,
+    "pixels": {
+      "top": {
+        "union": 5430682,
+        "intersection": 4306804
+      },
+      "bottom": {
+        "union": 5820820,
+        "intersection": 4522371
+      },
+      "shoe": {
+        "union": 1082937,
+        "intersection": 839238
+      },
+      "outerwear": {
+        "union": 4185995,
+        "intersection": 3141212
+      },
+      "bag": {
+        "union": 624768,
+        "intersection": 438126
+      },
+      "onepiece": {
+        "union": 9694646,
+        "intersection": 7676041
+      }
+    },
+    "iou": {
+      "top": 0.7930503019694396,
+      "bottom": 0.7769302263255006,
+      "shoe": 0.7749647486418878,
+      "outerwear": 0.7504098786548957,
+      "bag": 0.7012619084204057,
+      "onepiece": 0.7917814637068749
+    },
+    "miou": 0.7647330879531674
+  },
+  "paired": {
+    "exact_won": 8,
+    "exact_lost": 3,
+    "count_won": 10,
+    "count_lost": 3,
+    "typed_hits_won": 5,
+    "typed_hits_lost": 6
+  },
+  "source": "975f82411ac7fae1c86dd4a3ff62ca3469d7c72d352ee66ff6d38b27b2de0bcd",
+  "candidate": "a4499a34539c977e77935ebcb2a7e8cfe7b250b7b8e71ce017a2b91affb7d96b",
+  "device": "0",
+  "training": 768,
+  "validation": 128,
+  "errors": 320,
+  "mined": {
+    "layer": 48,
+    "onepiece": 69,
+    "bag": 46,
+    "other": 157,
+    "ordinary": 960
+  },
+  "qualified": false
+}

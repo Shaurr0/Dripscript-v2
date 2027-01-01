@@ -31,7 +31,47 @@ def check_classifier(file, expected, per_class):
     print(file, n * per_class, "test products, prompt and learned macro F1", *scores)
 
 
+def check_mask_boundaries():
+    report = read("mask-boundaries.json")
+    for split in ("repeat", "additional"):
+        pair = report[split]
+        for field in ("photos", "annotated", "predicted", "count", "exact"):
+            assert pair["before"][field] == pair["after"][field]
+        for version in ("before", "after"):
+            row = pair[version]
+            assert row["photos"] == 120 and len(row["pixels"]) == 6
+            for group, counts in row["pixels"].items():
+                assert 0 <= counts["intersection"] <= counts["union"]
+                assert isclose(row["iou"][group], counts["intersection"] / counts["union"])
+            assert isclose(row["miou"], sum(row["iou"].values()) / 6)
+        print(split, "mask mIoU", *(format(pair[k]["miou"], ".2%") for k in ("before","after")))
+
+
+def check_targeted():
+    report = read("targeted-segmentation.json")
+    assert sum(report["mined"].values()) == 1280
+    assert report["errors"] == 1280 - report["mined"]["ordinary"]
+    assert report["training"] == 768 and report["validation"] == 128
+    for side in ("before","after"):
+        row = report[side]
+        assert row["photos"] == 240 and len(row["pixels"]) == 6
+        assert 0 <= row["exact"] <= row["count"] <= row["photos"]
+        for key, values in row["pixels"].items():
+            assert isclose(values["intersection"]/values["union"], row["iou"][key])
+        assert isclose(sum(row["iou"].values())/6, row["miou"])
+        matched = row["annotated"] - sum(row["missed_"+k] for k in row["pixels"])
+        assert matched == row["predicted"] - sum(row["extra_"+k] for k in row["pixels"])
+    a, b, pairs = report["before"], report["after"], report["paired"]
+    for field in ("exact", "count"):
+        assert b[field]-a[field] == pairs[field+"_won"]-pairs[field+"_lost"]
+    assert report["qualified"] == (b["miou"] > a["miou"] and all(
+        b[key] >= a[key] for key in ("typed_hits", "exact", "count")))
+    print("Targeted detector mIoU", format(a["miou"], ".2%"), format(b["miou"], ".2%"))
+
+
 def check():
+    check_targeted()
+    check_mask_boundaries()
     from ml.build_dashboard import OUTPUT, bundle
     check_classifier("garment-type.json", [.784,.850], 90)
     scan = read("garment-scanner.json")
@@ -42,6 +82,16 @@ def check():
     assert OUTPUT.read_text(encoding="utf8") == bundle(), "Run python -m ml.build_dashboard"
     check_classifier("product-results.json", [.867,.956], 150)
     check_classifier("shoe-type-results.json", [.699,.841], 90)
+    worn = read("worn-outfits.json")
+    counts = worn["counts"]
+    assert counts["photos"] == 120 and worn["training_crops"] == 3424
+    assert sum(worn["missing"].values()) == counts["annotated"] - counts["matched_after"]
+    assert sum(worn["extra"].values()) == counts["predicted"] - counts["matched_after"]
+    assert counts["improved"] + counts["worse"] <= sum(worn["changes"].values())
+    for phase in ("before", "after"):
+        assert 0 <= counts["exact_" + phase] <= counts["photos"]
+        assert 0 <= counts["matched_" + phase] <= min(counts["annotated"], counts["predicted"])
+    print("Worn outfits, exact category sets out of 120", counts["exact_before"], counts["exact_after"])
     test=read("parsing-robust-results.json")["test"]
     cm=test["confusion"]
     assert sum(map(sum,cm))==test["n"]*128*192

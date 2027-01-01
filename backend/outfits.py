@@ -83,21 +83,56 @@ def attr(r,key):
     return "" if value=="unknown" else value
 
 
+# verify_evidence.py pins language.py, so other ways to say "no" are translated here.
+EXCEPT=re.compile(r"\b(?:any|every)thing (?:but|other than|apart from|besides) (?!(?:i|it|we|no|not|with|without|make|keep)\b)"
+                  r"|\bnothing (?:too |in |with )?(?=(?:"+"|".join(sorted(language.COLORS|language.ATTRS|set(language.TYPE_SLOT)|set(language.SLOT)))+r")\b)")
+
+
+def split_query(text):
+    return language.split_query(EXCEPT.sub("no ",language.normalize(text)))
+
+
+# Formality targets, most specific first. A wedding dinner is a wedding.
+OCCASIONS=[(level,re.compile(r"\b(?:"+words+r")\b")) for level,words in (
+    (3,r"weddings?|funerals?|black tie"),
+    (2,r"date|smart casual|semi-formal|dinner"),
+    (3,r"formal|presentation|office|interview|business"),
+    (0,r"gym|workout|working out|yoga|jog(?:ging)?|(?:for|go|going) (?:a )?run(?:ning)?"),
+    (1,r"college|casual|campus|class"))]
+GYM_TYPES={"t-shirt","tank","hoodie","sweatshirt","shorts","joggers","track pants","leggings","sneakers"}
+TEMPERATURE=re.compile(r"(?<![\w.])([-−]|minus )?(\d{1,3}(?:\.\d+)?) ?((?:°|º|deg(?:rees?)?\b) ?(?:c|f|celsius|fahrenheit)?|c|f|celsius|fahrenheit)(?!\w)")
+
+
+def find_occasion(text):
+    for level,pattern in OCCASIONS:
+        found=pattern.search(text)
+        if found:return level,found[0]
+    return None,""
+
+
+def find_weather(text):
+    """Hot from 25°C, cold below 15°C. Unmarked degrees above 50 can only be Fahrenheit."""
+    found=TEMPERATURE.search(text)
+    if found:
+        degrees=float(found[2])*(-1 if found[1] else 1)
+        if "f" in found[3] or "c" not in found[3] and degrees>50:degrees=(degrees-32)/1.8
+        return "hot" if degrees>=25 else "cold" if degrees<15 else "mild"
+    for weather,pattern in (("hot",r"\b(hot|summer|heat)\b"),("cold",r"\b(cold|winter|chilly)\b"),("mild",r"\bmild\b")):
+        if re.search(pattern,text):return weather
+
+
 def parse(req,state=None):
-    text,excluded=language.split_query(req.prompt)
+    text,excluded=split_query(req.prompt)
     excluded.extend(req._excluded)
-    weather=req.weather.lower()
-    if weather=="auto":
-        weather="hot" if re.search(r"\b(hot|summer|heat)\b",text) else "cold" if re.search(r"\b(cold|winter|chilly)\b",text) else "mild"
-    formal=3 if re.search(r"\b(formal|presentation|office|interview|business)\b",text) else None
-    if re.search(r"\b(date|smart casual|semi-formal|dinner)\b",text): formal=2
-    if formal is None and re.search(r"\b(college|casual|campus|class|gym)\b",text):formal=1
+    stated=find_weather(text) if req.weather=="Auto" else req.weather.lower()
+    weather=stated or "mild"
+    formal,_=find_occasion(text)
     if state:
         profile=state["profile"]
         excluded.extend(terms(norm(profile["avoid"])))
         if formal is None:
             formal={"College":1,"Office":3,"Dinner":2,"Gym":0,"Formal":3}.get(profile["occasion"])
-        if req.weather=="Auto" and weather=="mild" and profile["weather"]!="Auto" and not re.search(r"\bmild\b",text):
+        if not stated and profile["weather"]!="Auto":
             weather=profile["weather"].lower()
     return text,list(dict.fromkeys(excluded)),weather,formal
 
@@ -107,9 +142,36 @@ def excludes(row,phrase):
     return bool(tokens) and language.matches(row,tokens,slot(row),negative=True)
 
 
+NO_DRESSES="Dresses and jumpsuits aren't supported in outfits yet. I can build looks from tops, bottoms and shoes."
+# The garment, not "how should I dress", "dress code" or "dress shoes".
+ONE_PIECE=re.compile(r"(?<![\w'-])(?:gowns?|jumpsuits?|rompers?|sundress(?:es)?|dresses|"
+                     r"(?!(?:i|to|we|me|us|you|should|could|can|would|must|help|and|please|how|let's|don't|i'd|i'll|we'll|never|always|also|just)\b)"
+                     r"[\w'-]+ dress(?! (?:code|shoes?|pants|trousers|shirts?|up|down|party|me|well|smart|smartly|casually|formally|warmly)\b))\b")
+SCENERY=set("everything anything things weather friend friends family girlfriend boyfriend wife husband partner parents mom mum dad kids colleagues coworkers boss client clients team".split())
+# Clothes without an outfit slot. shortcut: fixed list, extend it when a real garment is ignored.
+UNSLOTTED=re.compile(r"\b(?:ponchos?|scar(?:f|ves)|shawls?|stoles?|dupattas?|kimonos?|sar(?:ee|i)s?|lehengas?|sherwanis?|salwars?|dhotis?|"
+                     r"dungarees|overalls|tracksuits?|suits?(?! (?:me|my|us|the|a)\b)|tuxedos?|waistcoats?|vests?|"
+                     r"blouses?|tunics?|camisoles?|hats?|caps?|beanies?|belts?|ties?|gloves?|socks?|backpacks?|handbags?|bags?)\b")
+WITH=re.compile(r"\b((?:go|goes|pairs?|match|matches|works|wear)(?: well)? )?with "
+                r"((?:(?!\b(?:with|in|wear|wearing|for|to|but|must|including|style|use|using|around|preferably|please|today|tonight)\b)[^,.;?!])+)")
+
+
+def drop_scenery(text,rows):
+    """'dinner with friends' requires no garment, but 'goes with my poncho' still does."""
+    def strip(m):
+        def garment(phrase):
+            query=set(language.words(phrase))-language.NOISE
+            if (not query or language.slot_for(query) or query&language.COLORS or UNSLOTTED.search(phrase)
+                    or any(language.matches(r,query,slot(r)) for r in rows)):return True
+            return bool(m[1]) and not query&SCENERY
+        kept=[p.strip() for p in re.split(r"\band\b",m[2]) if garment(p)]
+        return (m[1] or "")+("with "+" and ".join(kept)+" " if kept else "")
+    return WITH.sub(strip,text)
+
+
 def pins_for(req,text,rows):
     pins=dict(req._pins)
-    for phrase in language.anchors(text):
+    for phrase in language.anchors(drop_scenery(text,rows)):
         query=set(language.words(phrase))-language.NOISE
         target=language.slot_for(query)
         if not query:continue
@@ -157,19 +219,31 @@ def evaluate(parts, text, weather, formal, relevance, history, learned, paired,s
         if level is not None:levels.append(level)
     if levels:
         add("Style",12,1-(max(levels)-min(levels))*.25,"Formality spread "+str(max(levels)-min(levels))+" on a 0–3 scale")
-        if formal is not None:
-            add("Occasion",18,1-mean(abs(n-formal) for n in levels)/3,"Target formality "+str(formal)+"/3")
+    # One wrong piece spoils a gym or wedding look. The learned match ignores occasions, so it counts half there.
+    strict=formal==0 or OCCASIONS[0][1].search(text)
+    if formal is not None and (levels or formal==0):
+        if formal:
+            fits,why=[1-abs(n-formal)/3 for n in levels],"Target formality "+str(formal)+"/3"
+        else:
+            fits=[float(attr(r,"Type") in GYM_TYPES or attr(r,"Style")=="sportswear") for r in parts]
+            why=f"{sum(fits):g} of {len(parts)} pieces suit a workout"
+        add("Occasion",50 if strict else 18,(mean(fits)+min(fits))/2 if strict else mean(fits),why)
     if weather!="mild":
-        warm=attr(a,"Type") in ("hoodie","sweatshirt","jacket","sweater") or attr(a,"Season")=="winter"
-        light=attr(a,"Type") in ("tank","t-shirt","polo") or attr(a,"Season")=="summer"
-        thermal=1 if warm else 0 if light else .5
-        add("Weather",14,thermal if weather=="cold" else 1-thermal,weather+" · "+attr(a,"Type"))
+        def warmth(row):
+            kind,season=attr(row,"Type"),attr(row,"Season")
+            if kind in ("hoodie","sweatshirt","jacket","sweater","jeans") or season=="winter":return 1
+            return 0 if kind in ("tank","t-shirt","polo","shorts","skirt") or season=="summer" else .5
+        # The occasion picks the bottoms first. Heat must not put shorts in the office, nor cold put jeans in the gym.
+        judged=[(a,14),(b,20)] if formal in (None,1) else [(a,14)]
+        weight=sum(n for _,n in judged)
+        thermal=sum(warmth(r)*n for r,n in judged)/weight
+        add("Weather",weight,thermal if weather=="cold" else 1-thermal,weather+" · "+" + ".join(attr(r,"Type") for r,_ in judged))
     wanted=set(text.split()) & (set(HUES)|NEUTRALS|{"skinny","oversized","baggy","slim","bootcut"})
     if wanted:
         found=wanted & set(" ".join(attr(r,k) for k in ("Color","Cut","Fit") for r in parts).split())
         add("Preferences",20,len(found)/len(wanted),"Matched "+(", ".join(sorted(found)) or "none")+" of "+", ".join(sorted(wanted)))
     if paired:
-        add("Learned pairing",40,paired[a["id"],b["id"]],"Relative top and bottom compatibility learned from Polyvore outfits")
+        add("Learned pairing",20 if strict else 40,paired[a["id"],b["id"]],"Relative top and bottom compatibility learned from Polyvore outfits")
     if style:
         add("Style board",30,mean(style[r["id"]] for r in parts),"Relative visual similarity to your nearest inspiration photos")
     if relevance:
@@ -238,8 +312,10 @@ def recommend(req,rows,history,read,refs=None,state=None,trial=False):
                and not any(excludes(r,p) for p in excluded)]
             for s in ("Top","Bottom","Shoes")}
     missing=[s for s in groups if not groups[s] and (s!="Shoes" or req.shoes or s in pins)]
-    if unresolved:missing.append("specific garment")
-    result=dict(missing=missing,excluded=excluded,weather=weather,ratings=len(original_history),outfits=[],
+    dress=ONE_PIECE.search(text)
+    if dress:missing=["dress"]
+    elif unresolved:missing.append("specific garment")
+    result=dict(missing=missing,message=NO_DRESSES if dress else "",excluded=excluded,weather=weather,ratings=len(original_history),outfits=[],
                 taste=dict(**taste.stats(original_history),groups=[],enabled=req.personalize,
                            favor_recent=req.favor_recent),unrated=0,
                 learned=False,ai=False,considered=0)

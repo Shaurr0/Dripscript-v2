@@ -1,11 +1,9 @@
 """Resolve a question against this collection's previous turn, never raw client IDs."""
 import re
 from backend import language
-from backend.outfits import Request, parse, slot, pins_for
+from backend.outfits import NO_DRESSES, ONE_PIECE, Request, find_occasion, find_weather, parse, slot, split_query, pins_for
 
 SLOTS=("Top","Bottom","Shoes")
-OCCASION=r"\b(?:formal|presentation|office|interview|business|date|smart casual|semi-formal|dinner|college|campus|class|gym|casual)\b"
-WEATHER=r"\b(?:hot|summer|winter|cold|heat|chilly|mild)\b"
 
 
 def prepare(req,state):
@@ -16,19 +14,19 @@ def prepare(req,state):
     follow=bool(refs or action=="explain" or re.search(
         r"\b(another|instead|same|that|those|it|them|again|more like|what about|how about|swap|keep|change the|first look|second look|warmer|cooler)\b",q))
     if not follow:prior=None
-    prompt,neg=language.split_query(re.sub(r"\[\d+\]","",q))
+    prompt,neg=split_query(re.sub(r"\[\d+\]","",q))
     weather=req.weather
     if "warmer" in q:weather="Cold"
     elif "cooler" in q:weather="Hot"
     if prior:
         if action=="explain":
             prompt=prior.get("context",prompt)
-        if weather=="Auto" and not re.search(WEATHER,q):
+        if weather=="Auto" and not find_weather(q):
             weather=prior.get("weather","Auto")
         if action not in ("count","usage","similar","explain","blocked") and prior.get("looks"):
             if action!="compare" and not re.search(r"\b(what (?:brand|color|size)|find|show my|list)\b",q):
                 action,why="rank","follow-up on a saved look"
-            if action in ("rank","compare") and not re.search(OCCASION,q):
+            if action in ("rank","compare") and not find_occasion(q)[1]:
                 occasion=prior.get("occasion")
                 if occasion:prompt=prompt+", "+occasion
         if (not action or re.search(r"\b(?:how|what) about\b",q)) and prior.get("action") in ("count","answer","usage"):
@@ -99,6 +97,7 @@ def constraints(brief,prior,refs,allowed,action,question):
         brief._pins[kind]={row["id"]}
     # Resolve a new explicit anchor before carrying forward older constraints.
     text=parse(brief)[0]
+    if ONE_PIECE.search(text):return [],NO_DRESSES
     for phrase in language.anchors(text):
         kind=language.slot_for(language.words(phrase))
         if kind and kind not in kept and not cited:brief._pins.pop(kind,None)
@@ -111,9 +110,8 @@ def constraints(brief,prior,refs,allowed,action,question):
 
 
 def snapshot(brief,result):
-    occasion=re.search(OCCASION,brief.prompt)
     return dict(action=result["action"],exclusions=brief._excluded,
-                occasion=occasion[0] if occasion else "",
+                occasion=find_occasion(brief.prompt)[1],
                 pins={slot:sorted(ids)[:30] for slot,ids in brief._pins.items()},
                 skip_pairs=[list(pair) for pair in sorted(brief._skip_pairs)[:8]],
                 looks=[dict(ids=[result["sources"][i-1]["id"] for i in look["items"]],

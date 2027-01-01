@@ -76,9 +76,11 @@ class CategoryRouting(TestCase):
         crops = [('Top',.72,region),('Bottom',.85,region)]
         with patch('backend.attributes.attributes',side_effect=lambda *a,**kw:[{'evidence':{}}]) as attr:
             auto_scan.describe(crops,False)
+            self.assertTrue(all(c.kwargs['worn'] for c in attr.call_args_list))
             self.assertTrue(all(not c.kwargs['verify_family'] for c in attr.call_args_list))
             auto_scan.describe(crops[:1],False)
             self.assertTrue(attr.call_args.kwargs['verify_family'])
+            self.assertFalse(attr.call_args.kwargs['worn'])
 
 
 class ProductClassifier(TestCase):
