@@ -25,21 +25,33 @@ def load():
     return product_scan._load(product_scan.WEIGHTS.with_name("worn-type.pt"), LABELS)
 
 
-def suggestion(group, old, alternate, match):
-    """Respect detector families and preserve subtypes the head cannot distinguish."""
-    label = match["label"]
-    if label not in FAMILIES.get(group, ()):
+def vote(feature, group, state):
+    """Compare only the types this detected garment can be."""
+    family = FAMILIES[group]
+    scores = (feature.float().cpu() - state["center"]) @ state["head"]
+    best = scores[[LABELS.index(label) for label in family]].topk(2)
+    return dict(label=family[int(best.indices[0])], accepted=True,
+                margin=round(float(best.values[0] - best.values[1]), 4))
+
+
+def suggestion(old, alternate, match, ranked, threshold):
+    """Fill an uncertain type, or replace a different one on a clear vote."""
+    compatible = BROAD.get(match["label"], (match["label"],))
+    # Fashionpedia has no kurta label, so a vote against one means nothing.
+    if old == "Kurta" or old in compatible:
         return None
-    compatible = BROAD.get(label, (label,))
-    if old in compatible:
-        return None
-    if old != "Unknown" and (not alternate or match["margin"] < .30):
+    if old != "Unknown" and match["margin"] < threshold:
         return None
     if alternate in compatible:
         return alternate
-    if label not in ("Pants", "Top") and (old == "Unknown" or match["margin"] >= .45):
-        return label
-    return None
+    # The head only knows broad types. CLIP's own order picks the subtype.
+    return next((label for label in ranked if label in compatible), None)
+
+
+def rank(feature, choices):
+    from backend.phone import prompts
+    scores = (feature @ prompts(tuple(choices.values())).T).tolist()
+    return [label for _, label in sorted(zip(scores, choices), reverse=True)]
 
 
 def refine(feature, group, values, choices, alternatives, evidence):
@@ -48,11 +60,9 @@ def refine(feature, group, values, choices, alternatives, evidence):
     state = load()
     if not state:
         return
-    match = product_scan.predict(feature, state)
-    if not match:
-        return
+    match = vote(feature, group, state)
     old = values["Type"]
-    new = suggestion(group, old, alternatives.get("Type"), match)
+    new = suggestion(old, alternatives.get("Type"), match, rank(feature, choices), state["threshold"])
     if new not in choices:
         return
     values["Type"] = new

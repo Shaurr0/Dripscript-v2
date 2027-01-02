@@ -84,7 +84,7 @@ def check():
     check_classifier("shoe-type-results.json", [.699,.841], 90)
     worn = read("worn-outfits.json")
     counts = worn["counts"]
-    assert counts["photos"] == 120 and worn["training_crops"] == 3424
+    assert counts["photos"] == 120 and worn["training_crops"] == 75838
     assert sum(worn["missing"].values()) == counts["annotated"] - counts["matched_after"]
     assert sum(worn["extra"].values()) == counts["predicted"] - counts["matched_after"]
     assert counts["improved"] + counts["worse"] <= sum(worn["changes"].values())
